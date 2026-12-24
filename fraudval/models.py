@@ -46,7 +46,7 @@ class LogReg(Base):
         self.enc = encoder(self.p["encoding"], self.numeric)
         X = self.enc.fit_transform(tr).astype(np.float32)
         self.m = LogisticRegression(alpha=1 / self.p["C"], class_weight=self.p["class_weight"],
-                                    max_iter=300, tol=1e-3).fit(X, ytr)
+                                    max_iter=500, tol=1e-6).fit(X, ytr)
         self.info = {"iterations": int(self.m.n_iter_[0])}
         return self
 
