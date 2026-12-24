@@ -1,0 +1,267 @@
+{
+ "models": {
+  "logreg": {
+   "config": {
+    "encoding": "bins",
+    "C": 0.01,
+    "class_weight": null
+   },
+   "tuning_pr_auc": 0.16225147745661037,
+   "seeds": [
+    {
+     "seed": 11,
+     "info": {
+      "iterations": 76
+     },
+     "tune_pr_auc": 0.16225147745661037,
+     "cal": {
+      "pr_auc": 0.17068803470769747,
+      "roc_auc": 0.88986264678931,
+      "recall_at_5fpr": 0.5301204819277109
+     },
+     "threshold_5fpr": 0.04468241374262843,
+     "threshold_cost": 0.02485448139984672
+    },
+    {
+     "seed": 22,
+     "info": {
+      "iterations": 76
+     },
+     "tune_pr_auc": 0.16225147745661037,
+     "cal": {
+      "pr_auc": 0.17068803470769747,
+      "roc_auc": 0.88986264678931,
+      "recall_at_5fpr": 0.5301204819277109
+     },
+     "threshold_5fpr": 0.04468241374262843,
+     "threshold_cost": 0.02485448139984672
+    },
+    {
+     "seed": 33,
+     "info": {
+      "iterations": 76
+     },
+     "tune_pr_auc": 0.16225147745661037,
+     "cal": {
+      "pr_auc": 0.17068803470769747,
+      "roc_auc": 0.88986264678931,
+      "recall_at_5fpr": 0.5301204819277109
+     },
+     "threshold_5fpr": 0.04468241374262843,
+     "threshold_cost": 0.02485448139984672
+    },
+    {
+     "seed": 44,
+     "info": {
+      "iterations": 76
+     },
+     "tune_pr_auc": 0.16225147745661037,
+     "cal": {
+      "pr_auc": 0.17068803470769747,
+      "roc_auc": 0.88986264678931,
+      "recall_at_5fpr": 0.5301204819277109
+     },
+     "threshold_5fpr": 0.04468241374262843,
+     "threshold_cost": 0.02485448139984672
+    },
+    {
+     "seed": 55,
+     "info": {
+      "iterations": 76
+     },
+     "tune_pr_auc": 0.16225147745661037,
+     "cal": {
+      "pr_auc": 0.17068803470769747,
+      "roc_auc": 0.88986264678931,
+      "recall_at_5fpr": 0.5301204819277109
+     },
+     "threshold_5fpr": 0.04468241374262843,
+     "threshold_cost": 0.02485448139984672
+    }
+   ]
+  },
+  "lightgbm": {
+   "config": {
+    "learning_rate": 0.02,
+    "num_leaves": 31,
+    "min_data_in_leaf": 200,
+    "feature_fraction": 0.8,
+    "bagging_fraction": 1.0,
+    "lambda_l2": 10.0
+   },
+   "tuning_pr_auc": 0.18260500299421517,
+   "seeds": [
+    {
+     "seed": 11,
+     "info": {
+      "trees": 482
+     },
+     "tune_pr_auc": 0.18292875924750776,
+     "cal": {
+      "pr_auc": 0.19554985702730082,
+      "roc_auc": 0.8967599904773487,
+      "recall_at_5fpr": 0.5400425230333097
+     },
+     "threshold_5fpr": 0.0417439437631489,
+     "threshold_cost": 0.01873028172874209
+    },
+    {
+     "seed": 22,
+     "info": {
+      "trees": 517
+     },
+     "tune_pr_auc": 0.18169883089074065,
+     "cal": {
+      "pr_auc": 0.1955491038495765,
+      "roc_auc": 0.8969681001276691,
+      "recall_at_5fpr": 0.5364989369241673
+     },
+     "threshold_5fpr": 0.04149996934484264,
+     "threshold_cost": 0.020088899515654072
+    },
+    {
+     "seed": 33,
+     "info": {
+      "trees": 536
+     },
+     "tune_pr_auc": 0.183542054121897,
+     "cal": {
+      "pr_auc": 0.19614036557928533,
+      "roc_auc": 0.8969944023408681,
+      "recall_at_5fpr": 0.5386250885896527
+     },
+     "threshold_5fpr": 0.04155341354221393,
+     "threshold_cost": 0.018884473165807367
+    },
+    {
+     "seed": 44,
+     "info": {
+      "trees": 575
+     },
+     "tune_pr_auc": 0.18223698536067484,
+     "cal": {
+      "pr_auc": 0.19646329398950724,
+      "roc_auc": 0.8970353282480144,
+      "recall_at_5fpr": 0.5478384124734231
+     },
+     "threshold_5fpr": 0.04142471260148329,
+     "threshold_cost": 0.01821273040141457
+    },
+    {
+     "seed": 55,
+     "info": {
+      "trees": 532
+     },
+     "tune_pr_auc": 0.181769010327313,
+     "cal": {
+      "pr_auc": 0.19421869963505567,
+      "roc_auc": 0.8971999274501293,
+      "recall_at_5fpr": 0.5357902197023388
+     },
+     "threshold_5fpr": 0.04158924225848001,
+     "threshold_cost": 0.020532438840499066
+    }
+   ]
+  },
+  "resnet_mlp": {
+   "config": {
+    "width": 128,
+    "blocks": 1,
+    "dropout": 0.3,
+    "lr": 0.003,
+    "weight_decay": 1e-05
+   },
+   "tuning_pr_auc": 0.16196684074902887,
+   "seeds": [
+    {
+     "seed": 11,
+     "info": {
+      "best_epoch": 10,
+      "parameters": 74113
+     },
+     "tune_pr_auc": 0.15860033786165476,
+     "cal": {
+      "pr_auc": 0.17082751938963958,
+      "roc_auc": 0.8747805754693443,
+      "recall_at_5fpr": 0.5102763997165131
+     },
+     "threshold_5fpr": 0.04595631086238496,
+     "threshold_cost": 0.018410086826722193
+    },
+    {
+     "seed": 22,
+     "info": {
+      "best_epoch": 8,
+      "parameters": 74113
+     },
+     "tune_pr_auc": 0.16021106058141804,
+     "cal": {
+      "pr_auc": 0.1678179170927746,
+      "roc_auc": 0.8742109937096357,
+      "recall_at_5fpr": 0.5046066619418852
+     },
+     "threshold_5fpr": 0.045640760162235144,
+     "threshold_cost": 0.02274673372776672
+    },
+    {
+     "seed": 33,
+     "info": {
+      "best_epoch": 7,
+      "parameters": 74113
+     },
+     "tune_pr_auc": 0.15889086332681185,
+     "cal": {
+      "pr_auc": 0.17357429703277938,
+      "roc_auc": 0.8771458903465059,
+      "recall_at_5fpr": 0.5116938341601701
+     },
+     "threshold_5fpr": 0.04136009392408647,
+     "threshold_cost": 0.02055472429762351
+    },
+    {
+     "seed": 44,
+     "info": {
+      "best_epoch": 4,
+      "parameters": 74113
+     },
+     "tune_pr_auc": 0.15712054312429272,
+     "cal": {
+      "pr_auc": 0.16260099171843925,
+      "roc_auc": 0.8781581949738346,
+      "recall_at_5fpr": 0.5145287030474841
+     },
+     "threshold_5fpr": 0.04509045282234739,
+     "threshold_cost": 0.024416556268179793
+    },
+    {
+     "seed": 55,
+     "info": {
+      "best_epoch": 12,
+      "parameters": 74113
+     },
+     "tune_pr_auc": 0.15831646097710206,
+     "cal": {
+      "pr_auc": 0.17455314942172256,
+      "roc_auc": 0.8787994857268179,
+      "recall_at_5fpr": 0.5109851169383416
+     },
+     "threshold_5fpr": 0.04639570125807926,
+     "threshold_cost": 0.028373717860619763
+    }
+   ]
+  }
+ },
+ "month5_mean_pr_auc": {
+  "logreg": 0.17068803470769747,
+  "lightgbm": 0.1955842640161451,
+  "resnet_mlp": 0.1698747749310711
+ },
+ "best_mean": "lightgbm",
+ "paired_ci_vs_simpler": {
+  "lightgbm - logreg": [
+   0.015773261430375336,
+   0.034073945885764435
+  ]
+ },
+ "champion": "lightgbm"
+}
