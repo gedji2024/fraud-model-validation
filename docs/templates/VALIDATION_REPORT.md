@@ -19,7 +19,7 @@ regression remains a credible fallback, close to the champion and easier to expl
 These thresholds were committed before the test evaluation ([protocol](PROTOCOL.md)). They are the author's judgement.
 "Approve" refers to this exercise only: a model trained on synthetic data should not be used on real applicants.
 
-**Independence.** The same person built and reviewed the models. This is an independent-style review, not an
+**Independence.** The models and this review come from the same AI-assisted project. This is an independent-style review, not an
 independent one. The separation of roles and the emphasis on data, soundness, performance, explainability and monitoring
 are inspired by [OSFI Guideline E-23](https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/guideline-e-23-model-risk-management-2027)
 (published September 11, 2025, effective May 1, 2027). No compliance is claimed.

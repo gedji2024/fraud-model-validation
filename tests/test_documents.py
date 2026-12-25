@@ -8,7 +8,7 @@ def test_documents_match_saved_results():
     """README and report must be exactly what the committed result files generate."""
     v, _, _ = R.values()
     for src, dst in R.TARGETS.items():
-        assert (C.ROOT / dst).read_text() == R.render((C.ROOT / "docs/templates" / src).read_text(), v)
+        assert (C.ROOT / dst).read_text() == R.document(src, v)
 
 
 def test_protocol_and_config_unchanged_since_first_test_access():

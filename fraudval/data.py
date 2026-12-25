@@ -62,7 +62,7 @@ def prepare(csv=None, out=None):
                 f"TO '{out / 'dev.parquet'}' (FORMAT parquet)")
     con.execute(f"COPY (SELECT * FROM features WHERE month > {C.CAL_MONTH}) "
                 f"TO '{out / 'test.parquet'}' (FORMAT parquet)")
-    dq = con.execute(sql("data_quality.sql")).df()
+    dq = con.execute(sql("data_quality.sql")).df().round(6)   # parallel sums differ in the last digits
     C.RESULTS.mkdir(exist_ok=True)
     dq.to_csv(C.RESULTS / "data_quality_dev.csv", index=False)
     print(dq.to_string())

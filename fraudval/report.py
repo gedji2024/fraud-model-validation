@@ -168,6 +168,11 @@ def render(text, v):
     return re.sub(r"\{\{(\w+)\}\}", lambda m: str(v[m[1]]), text)
 
 
+def document(src, v):
+    text = (C.ROOT / "docs" / "templates" / src).read_text()
+    return render(text, v)
+
+
 TARGETS = {"README.md": "README.md", "VALIDATION_REPORT.md": "docs/VALIDATION_REPORT.md"}
 
 
@@ -192,6 +197,6 @@ def figures(T, mon):
 def report():
     v, T, mon = values()
     for src, dst in TARGETS.items():
-        (C.ROOT / dst).write_text(render((C.ROOT / "docs" / "templates" / src).read_text(), v))
+        (C.ROOT / dst).write_text(document(src, v))
     figures(T, mon)
     print("written:", ", ".join(TARGETS.values()))
