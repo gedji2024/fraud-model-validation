@@ -315,18 +315,19 @@ def card(name, box, label, measure, size=20, colour=INK):
         "labels": [props(fontSize=size, color=colour, labelDisplayUnits=1)], "categoryLabels": [props(show=False)]})
 
 
-def axes(value_show=False, **value):
-    return {"categoryAxis": [props(showAxisTitle=False, gridlineShow=False)],
-            "valueAxis": [props(show=value_show, showAxisTitle=False, gridlineShow=False, start=0, **value)]}
+def axes(category=None, **value):
+    return {"categoryAxis": [props(showAxisTitle=False, gridlineShow=False, **(category or {}))],
+            "valueAxis": [props(show=False, showAxisTitle=False, gridlineShow=False, **{"start": 0, **value})]}
 
 
-def line(name, box, title, sub, category, series, limits=(), top=None, names=None):
+def line(name, box, title, sub, category, series, limits=(), top=1, start=0, names=None, position=None):
     """series: {measure: colour}; limits: reference lines; names: {measure: legend label}."""
     return visual(name, "lineChart", box, title, sub, roles={"Category": [category], "Y": [(m, names[m]) if names else m for m in series]}, objects={
-        **axes(**({"end": top} if top else {})),
+        **axes(start=start, end=top),
         "dataPoint": [props({"metadata": query_ref(m)}, fill=fill(c)) for m, c in series.items()],
         "lineStyles": [props(showMarker=True, markerSize=7, strokeWidth=3)],
-        "labels": [props(show=True, fontSize=10, color=INK, labelDisplayUnits=1)],
+        "labels": [props(show=True, fontSize=10, color=INK, labelDisplayUnits=1, **({"labelPosition": position} if position else {}),
+                         **({"enableBackground": True, "backgroundColor": "#FFFFFF", "backgroundTransparency": 0} if limits else {}))],
         "legend": [props(show=len(series) > 1, position="Top", showTitle=False)],
         **({"y1AxisReferenceLine": [
             props({"id": str(i + 1)}, show=True, displayName=label, value=v, lineColor=RED, style="dashed", width=1,
@@ -334,12 +335,11 @@ def line(name, box, title, sub, category, series, limits=(), top=None, names=Non
             for i, (label, v) in enumerate(limits)]} if limits else {})}, sort=(category, "Ascending"))
 
 
-def grid_style(size=10, align=()):
-    return {"grid": [props(gridVertical=False, gridHorizontal=True, gridHorizontalColor=LINE, rowPadding=3, textSize=size)],
+def grid_style(size=10, padding=3):
+    return {"grid": [props(gridVertical=False, gridHorizontal=True, gridHorizontalColor=LINE, rowPadding=padding, textSize=size)],
             "columnHeaders": [props(fontSize=size, bold=True, fontColor=INK, backColor="#F2F5F8", wordWrap=True)],
             "values": [props(fontSize=size, fontColorPrimary=INK, fontColorSecondary=INK, backColorPrimary="#FFFFFF",
-                             backColorSecondary="#FFFFFF", wordWrap=True)],
-            **({"columnFormatting": [props({"metadata": query_ref(m)}, alignment="Right") for m in align]} if align else {})}
+                             backColorSecondary="#FFFFFF", wordWrap=True)]}
 
 
 def widths(**w):
@@ -392,7 +392,7 @@ def pages():
         card("card_decision", (957, 88, 299, 84), "Recommendation", "Recommendation", 18),
         visual("prauc_by_model", "clusteredBarChart", (24, 184, 560, 290),
                f"{label} has the highest PR-AUC, by a modest margin",
-               f"Whiskers: 95% bootstrap intervals. Paired gap to logistic regression: {ci(gap, 4)}.",
+               f"Whiskers: 95% CI. Paired gap to logistic regression: {ci(gap, 4)}.",
                roles={"Category": ["Fraud Model[Model]"], "Y": ["PR-AUC"]}, sort=("Fraud Model[Model]", "Ascending"),
                objects={**axes(end=.25), "labels": [props(show=True, fontSize=11, color="#FFFFFF", labelPosition="InsideBase")],
                         "dataPoint": [props(defaultColor=GREY), by_measure("fill", "Model Colour")],
@@ -427,22 +427,23 @@ def pages():
     two = frame("Test recall stayed above its month 5 level, but the inputs drifted strongly",
                 f"{label} with the threshold frozen on month 5 for a 5% FPR. Months 4-5 were used in development, "
                 "months 6-7 are the test.") + [
-        line("recall", (24, 88, 380, 290), f"Recall: {pc(recall[6])} then {pc(recall[7])} on test",
+        line("recall", (24, 88, 370, 290), f"Recall: {pc(recall[6])} then {pc(recall[7])} on test",
              "Share of frauds caught.", m, {"Recall": BLUE}, top=.8),
-        line("fpr", (416, 88, 380, 290), f"FPR: test month 6 exceeds the {pc(high, 0)} limit",
-             f"Dashed: {pc(low, 0)} to {pc(high, 0)} band. Months 6-7 together: {pc(T['criteria']['C4']['value'], 2)}, inside it.", m, {"False Positive Rate": BLUE},
+        line("fpr", (406, 88, 370, 290), f"FPR: test month 6 exceeds the {pc(high, 0)} limit",
+             f"Dashed: {pc(low, 0)}-{pc(high, 0)} band. Months 6-7 together: {pc(T['criteria']['C4']['value'], 2)}.", m,
+             {"False Positive Rate": BLUE},
              [(f"Upper limit {pc(high, 0)}", high), (f"Lower limit {pc(low, 0)}", low)], top=.09),
-        line("alert_rate", (24, 390, 380, 290), f"Alert rate: {pc(alert[6])} then {pc(alert[7])} on test",
+        line("alert_rate", (24, 390, 370, 290), f"Alert rate: {pc(alert[6])} then {pc(alert[7])} on test",
              "Share of applications sent to review.", m, {"Alert Rate": BLUE}, top=.1),
-        line("precision", (416, 390, 380, 290), f"Precision: {pc(precision[6])} then {pc(precision[7])} on test",
+        line("precision", (406, 390, 370, 290), f"Precision: {pc(precision[6])} then {pc(precision[7])} on test",
              "Share of alerts that are fraud.", m, {"Precision": BLUE}, top=.18),
-        visual("psi_matrix", "pivotTable", (808, 88, 448, 410), f"{len(over)} inputs exceed the {C.CRITERIA['psi_max']} PSI limit",
+        visual("psi_matrix", "pivotTable", (788, 88, 468, 410), f"{len(over)} inputs exceed the {C.CRITERIA['psi_max']} PSI limit",
                "PSI against months 0-3. Shaded: above the limit. Listed: inputs above it in month 6 or 7.",
                roles={"Rows": ["Input[Input]"], "Columns": [m], "Values": ["PSI"]}, filters=flag_filter("Input[PSI Above Limit]"),
-               objects={**grid_style(), "rowHeaders": [props(fontSize=10, fontColor=INK, stepped=False)],
+               objects={**grid_style(padding=6), "rowHeaders": [props(fontSize=10, fontColor=INK, stepped=False)],
                         "subTotals": [props(rowSubtotals=False, columnSubtotals=False)],
-                        "columnWidth": widths(**{"Input.Input": 208})}),
-        text("notes", (808, 510, 448, 170), [
+                        "columnWidth": widths(**{"Input.Input": 202, "Input Drift.PSI": 58})}),
+        text("notes", (788, 510, 468, 170), [
             ("How to read this page", 12, INK, True),
             (f"The PSI of the model score stays at or below {max(psi['score'].values()):.3f} while the FPR moves by more than a "
              "point. Score PSI alone would miss the change, so monitor FPR and alert rate directly.", 11, MUTED, False),
@@ -461,7 +462,7 @@ def pages():
                + " and ".join(f"{a} ({n})" for a, n in small) + ".",
                roles={"Category": ["Fairness by Age[Age]"], "Y": ["Age False Positive Rate"]},
                sort=("Fairness by Age[Age]", "Ascending"),
-               objects={**axes(), "labels": [props(show=True, fontSize=9, color=INK, labelPosition="OutsideEnd")],
+               objects={**axes({"axisType": "Categorical"}), "labels": [props(show=True, fontSize=9, color=INK, labelPosition="OutsideEnd")],
                         "dataPoint": [props(defaultColor=GREY), by_measure("fill", "Age Colour")]}),
         visual("age_group_table", "tableEx", (24, 412, 400, 268),
                f"FPR parity is {F['fpr_ratio_young_over_old']['value']:.2f}; the limit is {C.CRITERIA['fpr_parity_min']}",
@@ -470,27 +471,28 @@ def pages():
                                  ("Age Fraud Rate", "Fraud rate"), ("Age False Positive Rate", "FPR"),
                                  ("Age Recall", "Recall"), ("Age Alert Rate", "Alert rate")]},
                sort=("Fairness by Age[Age Group]", "Ascending"), objects={
-                   **grid_style(), "total": [props(totals=False)],
-                   "columnWidth": widths(**{"Fairness by Age.Age Group": 82, "Fairness by Age.Age Applications": 94,
-                                            "Fairness by Age.Age Fraud Rate": 50, "Fairness by Age.Age False Positive Rate": 48,
-                                            "Fairness by Age.Age Recall": 52, "Fairness by Age.Age Alert Rate": 48})}),
+                   **grid_style(padding=6), "total": [props(totals=False)],
+                   "columnWidth": widths(**{"Fairness by Age.Age Group": 82, "Fairness by Age.Age Applications": 88,
+                                            "Fairness by Age.Age Fraud Rate": 48, "Fairness by Age.Age False Positive Rate": 48,
+                                            "Fairness by Age.Age Recall": 50, "Fairness by Age.Age Alert Rate": 46})}),
         line("cost_policy", (436, 88, 400, 312),
              f"Alert rate goes from {pc(costs[first][ch]['alert_rate'])} to {pc(costs[last][ch]['alert_rate'])} with the cost ratio",
              "Missed fraud cost : review cost. Threshold re-optimised on month 5 for each ratio.",
-             "Cost Ratio[Cost Ratio Label]", {"Champion Recall by Cost": GREY, "Champion Alert Rate by Cost": BLUE}, top=1,
+             "Cost Ratio[Cost Ratio Label]", {"Champion Recall by Cost": GREY, "Champion Alert Rate by Cost": BLUE}, start=-.05, position="Above",
              names={"Champion Recall by Cost": "Recall", "Champion Alert Rate by Cost": "Alert rate"}),
         visual("cost_table", "pivotTable", (436, 412, 400, 268), f"{label} is cheapest at every ratio",
                "Assumed cost per 1,000 test applications.",
                roles={"Rows": [("Cost Ratio[Cost Ratio Label]", "Cost ratio")], "Columns": ["Fraud Model[Model]"], "Values": ["Cost per 1,000"]},
-               objects={**grid_style(), "rowHeaders": [props(fontSize=10, fontColor=INK, stepped=False)],
-                        "subTotals": [props(rowSubtotals=False, columnSubtotals=False)]}),
+               objects={**grid_style(padding=6), "rowHeaders": [props(fontSize=10, fontColor=INK, stepped=False)],
+                        "subTotals": [props(rowSubtotals=False, columnSubtotals=False)],
+                        "columnWidth": widths(**{"Cost Ratio.Cost Ratio Label": 74, "Cost Sensitivity.Cost per 1,000": 94})}),
         visual("shap", "clusteredBarChart", (848, 88, 408, 592),
                f"{shap[0]}, {shap[1]} and {shap[2]} weigh most",
                "Ten largest mean absolute SHAP values (log-odds), 20,000 test applications. What the model uses, not what "
                "causes fraud.",
                roles={"Category": ["Input[Input]"], "Y": ["Mean Absolute SHAP"]}, sort=("Mean Absolute SHAP", "Descending"),
                filters=flag_filter("Input[Top 10 SHAP]"),
-               objects={**axes(), "labels": [props(show=True, fontSize=10, color=INK, labelPosition="OutsideEnd")],
+               objects={**axes({"maxMarginFactor": 50}), "labels": [props(show=True, fontSize=10, color=INK, labelPosition="OutsideEnd")],
                         "dataPoint": [props(defaultColor=BLUE)]})]
     assert old["fraud_rate"] > young["fraud_rate"] and old["recall"] > young["recall"]
     return [("overview", "1 Overview", one), ("monitoring", "2 Monitoring", two), ("fairness_costs_shap", "3 Fairness, costs, SHAP", three)]

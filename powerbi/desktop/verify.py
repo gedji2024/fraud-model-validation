@@ -176,6 +176,9 @@ def check_page(view, page, texts):
     close_callouts(view)
     box = view.js("(() => {const b = document.querySelector('[data-testid=\"display-area\"]').getBoundingClientRect();"
                   "return {x: b.x, y: b.y, width: b.width, height: b.height}})()")
+    # the pointer leaves the visuals, so that no hover effect is in the picture
+    view.call("Input.dispatchMouseEvent", type="mouseMoved", x=box["x"] + 4, y=box["y"] + 4)
+    time.sleep(2)
     view.picture(f"{page.name}.png", clip={**box, "scale": 1.5})
     visuals = view.js(VISUALS)
     (OUT / f"{page.name}.json").write_text(json.dumps(visuals, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -190,7 +193,7 @@ def check_page(view, page, texts):
     for f in files:
         if f["name"] in texts:
             title = f["visual"]["visualContainerObjects"]["title"][0]["properties"]["text"]["expr"]["Literal"]["Value"][1:-1]
-            found = [v for v in visuals if title in v["lines"]]
+            found = [v for v in visuals if title in " ".join(v["lines"])]   # a long title takes two lines
             have = Counter(found[0]["lines"]) | Counter(found[0]["drawn"]) if len(found) == 1 else Counter()
             faults += [f"{f['name']}: not displayed: {dict(missing)}"] if (missing := Counter(texts[f["name"]]) - have) else []
     print("PASS" if not faults else "FAIL", f"page {name}: {len(visuals)} visuals", *faults, sep=" | ")
@@ -209,6 +212,8 @@ if __name__ == "__main__":
     defects += [d for p in pages for d in check_page(canvas, REPORT / "pages" / p, expected_texts)]
     canvas.picture("window.png")
     wrong = {**expected_texts, "recall": ["99.9%"]}
-    assert check_page(canvas, REPORT / "pages" / "monitoring", wrong), "the display check must notice a wrong number"
+    print("control: the next line must report 99.9% as not displayed")
+    caught = check_page(canvas, REPORT / "pages" / "monitoring", wrong)
+    assert any("99.9%" in d for d in caught), "the display check must notice a wrong number"
     print(f"DAX checks failed: {bad}; display defects: {len(defects)}")
     sys.exit(bool(bad or defects))

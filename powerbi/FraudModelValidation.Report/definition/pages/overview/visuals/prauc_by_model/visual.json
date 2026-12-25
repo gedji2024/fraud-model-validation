@@ -361,7 +361,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Whiskers: 95% bootstrap intervals. Paired gap to logistic regression: 0.0142 [0.0081, 0.0201].'"
+                  "Value": "'Whiskers: 95% CI. Paired gap to logistic regression: 0.0142 [0.0081, 0.0201].'"
                 }
               }
             },

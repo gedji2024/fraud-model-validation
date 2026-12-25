@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "psi_matrix",
   "position": {
-    "x": 808,
+    "x": 788,
     "y": 88,
     "z": 6000,
     "height": 410,
-    "width": 448,
+    "width": 468,
     "tabOrder": 6000
   },
   "visual": {
@@ -103,7 +103,7 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "3D"
+                  "Value": "6D"
                 }
               }
             },
@@ -317,13 +317,27 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "208D"
+                  "Value": "202D"
                 }
               }
             }
           },
           "selector": {
             "metadata": "Input.Input"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "58D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Input Drift.PSI"
           }
         }
       ]

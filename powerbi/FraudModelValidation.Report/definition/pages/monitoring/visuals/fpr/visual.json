@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "fpr",
   "position": {
-    "x": 416,
+    "x": 406,
     "y": 88,
     "z": 3000,
     "height": 290,
-    "width": 380,
+    "width": 370,
     "tabOrder": 3000
   },
   "visual": {
@@ -211,6 +211,31 @@
               "expr": {
                 "Literal": {
                   "Value": "1D"
+                }
+              }
+            },
+            "enableBackground": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "backgroundColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "backgroundTransparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
                 }
               }
             }
@@ -422,7 +447,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Dashed: 4% to 6% band. Months 6-7 together: 5.81%, inside it.'"
+                  "Value": "'Dashed: 4%-6% band. Months 6-7 together: 5.81%.'"
                 }
               }
             },
