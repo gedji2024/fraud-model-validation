@@ -1,0 +1,90 @@
+table Input
+	lineageTag: 436ea729-a81f-5e6a-8461-edb4a5212d6a
+
+	column Input
+		dataType: string
+		lineageTag: 3cc29dc4-4929-5e63-9b54-58ff957a8a0f
+		summarizeBy: none
+		sourceColumn: input
+		sortByColumn: 'Drift Order'
+
+		annotation SummarizationSetBy = User
+
+	column Kind
+		dataType: string
+		isHidden
+		lineageTag: 7000f661-d968-562f-8732-cb4c8bdec4de
+		summarizeBy: none
+		sourceColumn: kind
+
+		annotation SummarizationSetBy = User
+
+	column 'Drift Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3486c1a3-f9c5-5443-9870-0cbde5b5bff1
+		summarizeBy: none
+		sourceColumn: drift_order
+
+		annotation SummarizationSetBy = User
+
+	column 'PSI Above Limit'
+		dataType: string
+		lineageTag: 7b76688d-c486-5ffe-9764-9f710f3dca0e
+		summarizeBy: none
+		sourceColumn: psi_above_limit
+
+		annotation SummarizationSetBy = User
+
+	column 'Top 10 SHAP'
+		dataType: string
+		lineageTag: 7ac0b60b-6c3c-5857-8b2e-2b8d61a15986
+		summarizeBy: none
+		sourceColumn: top_10_shap
+
+		annotation SummarizationSetBy = User
+
+	partition Input = m
+		mode: import
+		source =
+				let
+					// Generated from powerbi/data/inputs.csv by powerbi/build_project.py
+					Source = #table(type table [input = text, kind = text, drift_order = Int64.Type, psi_above_limit = text, top_10_shap = text], {
+						{"Model score", "score", 0, "No", "No"},
+						{"velocity_4w", "input", 1, "Yes", "No"},
+						{"velocity_24h", "input", 2, "Yes", "No"},
+						{"velocity_6h", "input", 3, "Yes", "No"},
+						{"zip_count_4w", "input", 4, "Yes", "No"},
+						{"date_of_birth_distinct_emails_4w", "input", 5, "Yes", "No"},
+						{"credit_risk_score", "input", 6, "Yes", "No"},
+						{"velocity_ratio_24h_4w", "input", 7, "Yes", "No"},
+						{"velocity_ratio_6h_4w", "input", 8, "Yes", "No"},
+						{"name_email_similarity", "input", 9, "No", "Yes"},
+						{"session_length_in_minutes", "input", 10, "No", "No"},
+						{"proposed_credit_limit", "input", 11, "No", "No"},
+						{"credit_limit_per_income", "input", 12, "No", "No"},
+						{"bank_branch_count_8w", "input", 13, "No", "No"},
+						{"income", "input", 14, "No", "Yes"},
+						{"current_address_months_count", "input", 15, "No", "Yes"},
+						{"prev_address_months_count", "input", 16, "No", "Yes"},
+						{"intended_balcon_amount", "input", 17, "No", "No"},
+						{"phone_home_valid", "input", 18, "No", "Yes"},
+						{"days_since_request", "input", 19, "No", "No"},
+						{"email_is_free", "input", 20, "No", "Yes"},
+						{"bank_months_count", "input", 21, "No", "No"},
+						{"device_distinct_emails_8w", "input", 22, "No", "No"},
+						{"keep_alive_session", "input", 23, "No", "Yes"},
+						{"phone_mobile_valid", "input", 24, "No", "No"},
+						{"has_other_cards", "input", 25, "No", "Yes"},
+						{"foreign_request", "input", 26, "No", "No"},
+						{"device_os", "input", 27, "No", "Yes"},
+						{"housing_status", "input", 28, "No", "Yes"},
+						{"employment_status", "input", 29, "No", "No"},
+						{"payment_type", "input", 30, "No", "No"},
+						{"source", "input", 31, "No", "No"}
+					})
+				in
+					Source
+
+	annotation PBI_ResultType = Table

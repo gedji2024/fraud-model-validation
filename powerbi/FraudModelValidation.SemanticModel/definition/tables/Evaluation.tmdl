@@ -1,0 +1,71 @@
+table Evaluation
+	lineageTag: ca67d392-2099-5abc-a805-a87727a4c188
+
+	/// Model chosen on month 5, before the test.
+	measure 'Champion Name' = SELECTEDVALUE(Evaluation[Champion])
+		lineageTag: 44f8d047-0d30-5e77-8380-ed4735347c45
+
+	/// Outcome under the criteria written beforehand.
+	measure Recommendation = SELECTEDVALUE(Evaluation[Decision])
+		lineageTag: c4cb1aa5-3689-55eb-a9ff-b8d76a500f08
+
+	column Champion
+		dataType: string
+		isHidden
+		lineageTag: 0d1db78f-14ff-56fc-83a1-17dedf96cd01
+		summarizeBy: none
+		sourceColumn: champion
+
+		annotation SummarizationSetBy = User
+
+	column Decision
+		dataType: string
+		isHidden
+		lineageTag: 66ff9408-b625-5e45-ad6e-0bb7cd2b879f
+		summarizeBy: none
+		sourceColumn: decision
+
+		annotation SummarizationSetBy = User
+
+	column 'Test Applications'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8c391d16-9431-502f-bae5-1857ea3a9b38
+		summarizeBy: none
+		sourceColumn: test_applications
+
+		annotation SummarizationSetBy = User
+
+	column 'Test Frauds'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2964e655-9404-5e59-a0d9-5d9d6d89b8ad
+		summarizeBy: none
+		sourceColumn: test_frauds
+
+		annotation SummarizationSetBy = User
+
+	column 'Bootstrap Resamples'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 761d6559-8108-5eb4-9985-a76a6619d506
+		summarizeBy: none
+		sourceColumn: bootstrap_resamples
+
+		annotation SummarizationSetBy = User
+
+	partition Evaluation = m
+		mode: import
+		source =
+				let
+					// Generated from powerbi/data/evaluation.csv by powerbi/build_project.py
+					Source = #table(type table [champion = text, decision = text, test_applications = Int64.Type, test_frauds = Int64.Type, bootstrap_resamples = Int64.Type], {
+						{"LightGBM", "Approve with conditions", 205011, 2878, 1000}
+					})
+				in
+					Source
+
+	annotation PBI_ResultType = Table

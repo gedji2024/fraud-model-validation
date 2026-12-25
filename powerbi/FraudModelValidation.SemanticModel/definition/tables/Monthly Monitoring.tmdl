@@ -1,0 +1,118 @@
+table 'Monthly Monitoring'
+	lineageTag: 239a1acb-fbcd-5bf1-8625-4530abd6143a
+
+	/// Applications scored.
+	measure Applications = SUM('Monthly Monitoring'[Applications Count])
+		formatString: #,0
+		lineageTag: 07b1d428-4c93-50e9-b37a-37cc7dfecc88
+
+	/// Observed frauds.
+	measure Frauds = SUM('Monthly Monitoring'[Frauds Count])
+		formatString: #,0
+		lineageTag: 0cbf892d-a363-5fbe-b14b-3c92748cbede
+
+	/// Applications above the threshold frozen on month 5.
+	measure Alerts = SUM('Monthly Monitoring'[Alerts Count])
+		formatString: #,0
+		lineageTag: 3a80c620-3dfd-5982-92b8-168a59b24674
+
+	/// Observed frauds / applications.
+	measure 'Fraud Rate' = DIVIDE([Frauds], [Applications])
+		formatString: 0.00%
+		lineageTag: e1482ec1-1487-55e4-937f-75fb22289e45
+
+	/// Alerts / applications.
+	measure 'Alert Rate' = DIVIDE([Alerts], [Applications])
+		formatString: 0.0%
+		lineageTag: cc875f8b-bc73-5d3f-acf9-c37736ba93f1
+
+	/// Frauds caught / frauds.
+	measure Recall = DIVIDE(SUM('Monthly Monitoring'[True Positives]), [Frauds])
+		formatString: 0.0%
+		lineageTag: 289952c5-4a0f-5e9f-9db3-e40e26e326c4
+
+	/// Honest applications flagged / honest applications.
+	measure 'False Positive Rate' = DIVIDE(SUM('Monthly Monitoring'[False Positives]), [Applications] - [Frauds])
+		formatString: 0.0%
+		lineageTag: 31de8e99-7350-5ff0-8cef-15ff707ab0e5
+
+	/// Frauds / alerts.
+	measure Precision = DIVIDE(SUM('Monthly Monitoring'[True Positives]), [Alerts])
+		formatString: 0.0%
+		lineageTag: 1a7bf14e-2e3f-506d-9219-047cb65f619b
+
+	column Month
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7e207222-17cc-5a61-b21e-f60d80a8e72c
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = User
+
+	column 'Applications Count'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 97adb8ae-e025-53a9-8b58-cf542b3664b0
+		summarizeBy: none
+		sourceColumn: applications
+
+		annotation SummarizationSetBy = User
+
+	column 'Frauds Count'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 5c017aa8-aab6-581d-b41d-1c0dfe525c8a
+		summarizeBy: none
+		sourceColumn: frauds
+
+		annotation SummarizationSetBy = User
+
+	column 'Alerts Count'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 87976e4f-68e8-5196-81b7-7056363d5e12
+		summarizeBy: none
+		sourceColumn: alerts
+
+		annotation SummarizationSetBy = User
+
+	column 'True Positives'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: acf572c9-073e-5ea5-9a54-b0e6d6a20e32
+		summarizeBy: none
+		sourceColumn: true_positives
+
+		annotation SummarizationSetBy = User
+
+	column 'False Positives'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c4543cd0-80e4-5f72-b993-413dc572202e
+		summarizeBy: none
+		sourceColumn: false_positives
+
+		annotation SummarizationSetBy = User
+
+	partition 'Monthly Monitoring' = m
+		mode: import
+		source =
+				let
+					// Generated from powerbi/data/monthly_monitoring.csv by powerbi/build_project.py
+					Source = #table(type table [month = Int64.Type, applications = Int64.Type, frauds = Int64.Type, alerts = Int64.Type, true_positives = Int64.Type, false_positives = Int64.Type], {
+						{4, 127691, 1452, 10146, 946, 9200},
+						{5, 119323, 1411, 6658, 762, 5896},
+						{6, 108168, 1450, 7444, 813, 6631},
+						{7, 96843, 1428, 5945, 829, 5116}
+					})
+				in
+					Source
+
+	annotation PBI_ResultType = Table

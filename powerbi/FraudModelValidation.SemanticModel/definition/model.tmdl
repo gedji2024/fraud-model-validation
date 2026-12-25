@@ -1,0 +1,26 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Evaluation", "Fraud Model", "Model Metrics", "Criteria", "Month", "Monthly Monitoring", "Input", "Input Drift", "Input Importance", "Fairness by Age", "Cost Ratio", "Cost Sensitivity"]
+
+ref table Evaluation
+ref table 'Fraud Model'
+ref table 'Model Metrics'
+ref table Criteria
+ref table Month
+ref table 'Monthly Monitoring'
+ref table Input
+ref table 'Input Drift'
+ref table 'Input Importance'
+ref table 'Fairness by Age'
+ref table 'Cost Ratio'
+ref table 'Cost Sensitivity'
+

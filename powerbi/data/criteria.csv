@@ -1,0 +1,8 @@
+criterion_id,criterion,threshold,result,result_text,outcome
+C1,"PR-AUC lift over prevalence, lower CI bound",≥ 5.0,12.86647823594836,12.9,Pass
+C2,"Relative PR-AUC drop, month 5 to test",≤ 0.2,0.009215860868468262,0.009,Pass
+C3,Predicted / observed fraud rate,0.8 to 1.25,0.9744292226094705,0.974,Pass
+C4,"Realised FPR, 5% target",0.04 to 0.06,0.05811520137731098,0.0581,Pass
+C5,Seed standard deviation of PR-AUC,≤ 0.01,0.0010014798187230882,0.0010,Pass
+C6,"Largest input PSI, months 6-7",≤ 0.25,4.504799252182195,4.505,Fail
+C7,FPR parity between age groups,≥ 0.8,0.431597353620791,0.432,Fail

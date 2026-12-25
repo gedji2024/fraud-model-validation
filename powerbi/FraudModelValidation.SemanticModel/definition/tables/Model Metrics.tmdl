@@ -1,0 +1,112 @@
+table 'Model Metrics'
+	lineageTag: 1a2427e7-643e-56b3-8e4c-379412b89026
+
+	/// Test months 6-7. Blank when several models are selected: not additive.
+	measure 'PR-AUC' = CALCULATE(SELECTEDVALUE('Model Metrics'[Value]), 'Model Metrics'[Metric] = "PR-AUC")
+		formatString: 0.000
+		lineageTag: 7e0bbe94-695e-5489-a7aa-c456ce2db626
+
+	/// Lower bound of the 95% bootstrap interval.
+	measure 'PR-AUC CI Low' = CALCULATE(SELECTEDVALUE('Model Metrics'[CI Low]), 'Model Metrics'[Metric] = "PR-AUC")
+		formatString: 0.000
+		lineageTag: 6b128310-810b-55ed-978b-ff860167474f
+
+	/// Upper bound of the 95% bootstrap interval.
+	measure 'PR-AUC CI High' = CALCULATE(SELECTEDVALUE('Model Metrics'[CI High]), 'Model Metrics'[Metric] = "PR-AUC")
+		formatString: 0.000
+		lineageTag: 7176826d-65d2-56ab-8754-99700be10704
+
+	/// Value and 95% bootstrap interval.
+	measure 'PR-AUC with CI' = IF(NOT ISBLANK(CALCULATE(SELECTEDVALUE('Model Metrics'[Value]), 'Model Metrics'[Metric] = "PR-AUC")), FORMAT(CALCULATE(SELECTEDVALUE('Model Metrics'[Value]), 'Model Metrics'[Metric] = "PR-AUC"), "0.000", "en-US") & " [" & FORMAT(CALCULATE(SELECTEDVALUE('Model Metrics'[CI Low]), 'Model Metrics'[Metric] = "PR-AUC"), "0.000", "en-US") & ", " & FORMAT(CALCULATE(SELECTEDVALUE('Model Metrics'[CI High]), 'Model Metrics'[Metric] = "PR-AUC"), "0.000", "en-US") & "]")
+		lineageTag: 13fa28a8-c7c7-5238-aa51-63e8d7a2998b
+
+	/// Value and 95% bootstrap interval.
+	measure 'ROC-AUC with CI' = IF(NOT ISBLANK(CALCULATE(SELECTEDVALUE('Model Metrics'[Value]), 'Model Metrics'[Metric] = "ROC-AUC")), FORMAT(CALCULATE(SELECTEDVALUE('Model Metrics'[Value]), 'Model Metrics'[Metric] = "ROC-AUC"), "0.000", "en-US") & " [" & FORMAT(CALCULATE(SELECTEDVALUE('Model Metrics'[CI Low]), 'Model Metrics'[Metric] = "ROC-AUC"), "0.000", "en-US") & ", " & FORMAT(CALCULATE(SELECTEDVALUE('Model Metrics'[CI High]), 'Model Metrics'[Metric] = "ROC-AUC"), "0.000", "en-US") & "]")
+		lineageTag: 54057f75-f552-50d5-9059-a21181f27ce4
+
+	/// Value and 95% bootstrap interval.
+	measure 'Recall at 5% FPR with CI' = IF(NOT ISBLANK(CALCULATE(SELECTEDVALUE('Model Metrics'[Value]), 'Model Metrics'[Metric] = "Recall at 5% FPR")), FORMAT(CALCULATE(SELECTEDVALUE('Model Metrics'[Value]), 'Model Metrics'[Metric] = "Recall at 5% FPR"), "0.0%", "en-US") & " [" & FORMAT(CALCULATE(SELECTEDVALUE('Model Metrics'[CI Low]), 'Model Metrics'[Metric] = "Recall at 5% FPR"), "0.0%", "en-US") & ", " & FORMAT(CALCULATE(SELECTEDVALUE('Model Metrics'[CI High]), 'Model Metrics'[Metric] = "Recall at 5% FPR"), "0.0%", "en-US") & "]")
+		lineageTag: e6eb2003-2c5a-513d-8f7d-faf3ca6f2a31
+
+	/// Value and 95% bootstrap interval. Lower is better.
+	measure 'Brier with CI' = IF(NOT ISBLANK(CALCULATE(SELECTEDVALUE('Model Metrics'[Value]), 'Model Metrics'[Metric] = "Brier score")), FORMAT(CALCULATE(SELECTEDVALUE('Model Metrics'[Value]), 'Model Metrics'[Metric] = "Brier score"), "0.00000", "en-US") & " [" & FORMAT(CALCULATE(SELECTEDVALUE('Model Metrics'[CI Low]), 'Model Metrics'[Metric] = "Brier score"), "0.00000", "en-US") & ", " & FORMAT(CALCULATE(SELECTEDVALUE('Model Metrics'[CI High]), 'Model Metrics'[Metric] = "Brier score"), "0.00000", "en-US") & "]")
+		lineageTag: d575691c-accf-5edc-bf22-611b8d024348
+
+	/// Value and 95% bootstrap interval. Lower is better.
+	measure 'ECE with CI' = IF(NOT ISBLANK(CALCULATE(SELECTEDVALUE('Model Metrics'[Value]), 'Model Metrics'[Metric] = "Calibration error (ECE)")), FORMAT(CALCULATE(SELECTEDVALUE('Model Metrics'[Value]), 'Model Metrics'[Metric] = "Calibration error (ECE)"), "0.0000", "en-US") & " [" & FORMAT(CALCULATE(SELECTEDVALUE('Model Metrics'[CI Low]), 'Model Metrics'[Metric] = "Calibration error (ECE)"), "0.0000", "en-US") & ", " & FORMAT(CALCULATE(SELECTEDVALUE('Model Metrics'[CI High]), 'Model Metrics'[Metric] = "Calibration error (ECE)"), "0.0000", "en-US") & "]")
+		lineageTag: 27a1b452-9977-5120-947c-4c5669f22eaf
+
+	/// Champion value, whatever model is selected.
+	measure 'Champion PR-AUC with CI' = CALCULATE([PR-AUC with CI], REMOVEFILTERS('Fraud Model'), 'Fraud Model'[Is Champion] = TRUE())
+		lineageTag: e8c80e97-62c4-5d3a-a5cb-5a9c317d39bd
+
+	column 'Model Key'
+		dataType: string
+		isHidden
+		lineageTag: 8f54a547-1d59-5a72-9143-870bb9e5f10c
+		summarizeBy: none
+		sourceColumn: model_key
+
+		annotation SummarizationSetBy = User
+
+	column Metric
+		dataType: string
+		lineageTag: 8ddcee45-7cba-5573-a533-4334a07821cf
+		summarizeBy: none
+		sourceColumn: metric
+
+		annotation SummarizationSetBy = User
+
+	column Value
+		dataType: double
+		isHidden
+		lineageTag: 1a0e6921-2fc6-5090-996c-f41281445095
+		summarizeBy: none
+		sourceColumn: value
+
+		annotation SummarizationSetBy = User
+
+	column 'CI Low'
+		dataType: double
+		isHidden
+		lineageTag: d3e40a71-0b92-54ef-9e93-df9e7b29b97c
+		summarizeBy: none
+		sourceColumn: ci_low
+
+		annotation SummarizationSetBy = User
+
+	column 'CI High'
+		dataType: double
+		isHidden
+		lineageTag: dbba6a7f-db19-567b-83ae-ba5bf8362318
+		summarizeBy: none
+		sourceColumn: ci_high
+
+		annotation SummarizationSetBy = User
+
+	partition 'Model Metrics' = m
+		mode: import
+		source =
+				let
+					// Generated from powerbi/data/model_metrics.csv by powerbi/build_project.py
+					Source = #table(type table [model_key = text, metric = text, value = number, ci_low = number, ci_high = number], {
+						{"logreg", "PR-AUC", 0.17951386136418143, 0.16609480981980093, 0.1931801521276125},
+						{"logreg", "ROC-AUC", 0.8879968081687469, 0.8820616852021865, 0.8936384501549728},
+						{"logreg", "Recall at 5% FPR", 0.5298818624044476, 0.511902486846024, 0.5505120885641769},
+						{"logreg", "Brier score", 0.01252193656958846, 0.01210193183770327, 0.012980846163892893},
+						{"logreg", "Calibration error (ECE)", 0.001540551180203243, 0.001192576087544531, 0.0021480091044617806},
+						{"lightgbm", "PR-AUC", 0.19374769675208836, 0.1795777357755962, 0.208828708873989},
+						{"lightgbm", "ROC-AUC", 0.8922440040072006, 0.8861816161936015, 0.8976938882778377},
+						{"lightgbm", "Recall at 5% FPR", 0.5441278665740097, 0.5254229867315742, 0.5642709467614085},
+						{"lightgbm", "Brier score", 0.012431646488258298, 0.012022889693812887, 0.012882608648962846},
+						{"lightgbm", "Calibration error (ECE)", 0.0013567889265080446, 0.0010277242854636332, 0.0019342077033945794},
+						{"resnet_mlp", "PR-AUC", 0.1721755627977825, 0.15993930759061245, 0.18665561210375886},
+						{"resnet_mlp", "ROC-AUC", 0.8776478572837918, 0.8709813539784336, 0.8838660644867915},
+						{"resnet_mlp", "Recall at 5% FPR", 0.5187630298818624, 0.5010454368491756, 0.5363600044985518},
+						{"resnet_mlp", "Brier score", 0.012593136833285848, 0.012168087057395121, 0.013048956064655904},
+						{"resnet_mlp", "Calibration error (ECE)", 0.002250314409071184, 0.0018342885135913469, 0.0028172690961072973}
+					})
+				in
+					Source
+
+	annotation PBI_ResultType = Table

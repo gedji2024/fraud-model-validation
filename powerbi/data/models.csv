@@ -1,0 +1,4 @@
+model_key,model,sort_order,is_champion
+logreg,Logistic regression,1,False
+lightgbm,LightGBM,2,True
+resnet_mlp,Residual MLP (PyTorch),3,False

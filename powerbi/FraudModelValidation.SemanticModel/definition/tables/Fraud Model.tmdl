@@ -1,0 +1,58 @@
+table 'Fraud Model'
+	lineageTag: df69993a-8715-504d-8867-8bb04545cff4
+
+	/// Highlights the champion in charts.
+	measure 'Model Colour' = IF(SELECTEDVALUE('Fraud Model'[Is Champion]), "#1F5FA8", "#6B7785")
+		lineageTag: 17509e26-a78a-5f8d-8107-7cde3134b705
+
+	column 'Model Key'
+		dataType: string
+		isHidden
+		lineageTag: ad5ee6bc-1a76-5dad-806d-69401283637a
+		summarizeBy: none
+		sourceColumn: model_key
+
+		annotation SummarizationSetBy = User
+
+	column Model
+		dataType: string
+		lineageTag: 9746434c-8438-52dd-bf98-c86239f8d8aa
+		summarizeBy: none
+		sourceColumn: model
+		sortByColumn: 'Model Order'
+
+		annotation SummarizationSetBy = User
+
+	column 'Model Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7ec5ab42-c73a-5fc3-8bfc-7b3d4261db93
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	column 'Is Champion'
+		dataType: boolean
+		isHidden
+		lineageTag: 93641fa2-7218-53ae-b7a6-582e1193a32e
+		summarizeBy: none
+		sourceColumn: is_champion
+
+		annotation SummarizationSetBy = User
+
+	partition 'Fraud Model' = m
+		mode: import
+		source =
+				let
+					// Generated from powerbi/data/models.csv by powerbi/build_project.py
+					Source = #table(type table [model_key = text, model = text, sort_order = Int64.Type, is_champion = logical], {
+						{"logreg", "Logistic regression", 1, false},
+						{"lightgbm", "LightGBM", 2, true},
+						{"resnet_mlp", "Residual MLP (PyTorch)", 3, false}
+					})
+				in
+					Source
+
+	annotation PBI_ResultType = Table
