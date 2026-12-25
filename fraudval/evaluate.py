@@ -98,7 +98,7 @@ def evaluate(reproduce=False):
     p, t5 = preds[champ][s0], seedinfo[champ][s0]["threshold_5fpr"]
     order = np.argsort(p, kind="stable")
     calib = [dict(mean_predicted=float(p[i].mean()), observed=float(y[i].mean()), n=len(i))
-             for i in np.arraysplit(order, 10)]
+             for i in np.array_split(order, 10)]
     alert, old = p >= t5, age >= 50
     fair = {"<50": rates(y[~old], alert[~old]), ">=50": rates(y[old], alert[old])}
     for lab, g in (("<50", ~old), (">=50", old)):

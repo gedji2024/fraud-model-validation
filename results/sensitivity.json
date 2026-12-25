@@ -1,0 +1,172 @@
+{
+ "model": "lightgbm",
+ "month": 5,
+ "stress": {
+  "baseline": {
+   "pr_auc": 0.19554985702730082,
+   "roc_auc": 0.8967599904773487,
+   "recall_at_5fpr": 0.5400425230333097,
+   "fpr_at_frozen_threshold": 0.05000339236040437
+  },
+  "gaussian_noise_0.05_sd": {
+   "pr_auc": 0.18448536539908983,
+   "roc_auc": 0.8922064318383915,
+   "recall_at_5fpr": 0.5350815024805102,
+   "fpr_at_frozen_threshold": 0.051767419770676434
+  },
+  "gaussian_noise_0.2_sd": {
+   "pr_auc": 0.16910713970271446,
+   "roc_auc": 0.8875739004436707,
+   "recall_at_5fpr": 0.5294117647058824,
+   "fpr_at_frozen_threshold": 0.06130843340796526
+  },
+  "missing_phone_home_valid": {
+   "pr_auc": 0.18339406498769306,
+   "roc_auc": 0.8882686671543395,
+   "recall_at_5fpr": 0.520198440822112,
+   "fpr_at_frozen_threshold": 0.07336827464549833
+  },
+  "missing_has_other_cards": {
+   "pr_auc": 0.18371135844562989,
+   "roc_auc": 0.8907209518381473,
+   "recall_at_5fpr": 0.5272856130403969,
+   "fpr_at_frozen_threshold": 0.0625212022525273
+  },
+  "missing_name_email_similarity": {
+   "pr_auc": 0.17823215318891086,
+   "roc_auc": 0.8883268553915378,
+   "recall_at_5fpr": 0.5272856130403969,
+   "fpr_at_frozen_threshold": 0.09395142139900943
+  },
+  "velocity_counts_minus_30pct": {
+   "pr_auc": 0.18723214140107314,
+   "roc_auc": 0.8931786400159372,
+   "recall_at_5fpr": 0.5244507441530829,
+   "fpr_at_frozen_threshold": 0.05599938937512721
+  }
+ },
+ "ablations": {
+  "reference_same_inputs": {
+   "pr_auc": 0.19554985702730082,
+   "roc_auc": 0.8967599904773487,
+   "recall_at_5fpr": 0.5400425230333097,
+   "fpr_under_50": 0.04137952220526946,
+   "fpr_50_plus": 0.091582325351765
+  },
+  "without_velocity_features": {
+   "pr_auc": 0.19228530002238783,
+   "roc_auc": 0.8951279910412835,
+   "recall_at_5fpr": 0.5372076541459957,
+   "fpr_under_50": 0.04149216134020091,
+   "fpr_50_plus": 0.0910392495680079
+  },
+  "with_customer_age": {
+   "pr_auc": 0.19372530891081316,
+   "roc_auc": 0.8979198483569218,
+   "recall_at_5fpr": 0.5457122608079377,
+   "fpr_under_50": 0.0376112311457448,
+   "fpr_50_plus": 0.1097506788447297
+  }
+ },
+ "permutation_importance": {
+  "logreg": {
+   "housing_status": 0.052904178917974685,
+   "device_os": 0.047034279953362935,
+   "phone_home_valid": 0.03238234366822876,
+   "has_other_cards": 0.0308810823917888,
+   "name_email_similarity": 0.023847727332893153,
+   "keep_alive_session": 0.020404951459988874,
+   "date_of_birth_distinct_emails_4w": 0.019983611387859628,
+   "income": 0.017572950190458403,
+   "email_is_free": 0.016767231874082255,
+   "current_address_months_count": 0.013443789664261907,
+   "credit_risk_score": 0.011370586994375561,
+   "proposed_credit_limit": 0.011350312781805252,
+   "prev_address_months_count": 0.010390839013115688,
+   "employment_status": 0.0082269207851422,
+   "bank_months_count": 0.0075499066358382565,
+   "bank_branch_count_8w": 0.006853674977038787,
+   "credit_limit_per_income": 0.006759089067076766,
+   "intended_balcon_amount": 0.0049451582425978175,
+   "days_since_request": 0.00488659655802622,
+   "velocity_24h": 0.003458534236179885,
+   "zip_count_4w": 0.0029770751396732686,
+   "phone_mobile_valid": 0.0011663661585447533,
+   "payment_type": 0.0008502921104831344,
+   "velocity_ratio_6h_4w": 0.0007167114020585988,
+   "velocity_4w": 0.0006467863590593111,
+   "velocity_6h": 0.0005226968638482599,
+   "session_length_in_minutes": 0.00023430478322091405,
+   "foreign_request": 0.0,
+   "source": -3.097389242923132e-06,
+   "device_distinct_emails_8w": -0.00012621289764315943,
+   "velocity_ratio_24h_4w": -0.0005862281115183166
+  },
+  "lightgbm": {
+   "housing_status": 0.0607484832452034,
+   "device_os": 0.05276701712484556,
+   "phone_home_valid": 0.035824834619560424,
+   "has_other_cards": 0.030321090223722296,
+   "name_email_similarity": 0.024789570011123946,
+   "email_is_free": 0.018446623699795568,
+   "current_address_months_count": 0.0180057932781381,
+   "date_of_birth_distinct_emails_4w": 0.017888745972875708,
+   "keep_alive_session": 0.01523941137221771,
+   "income": 0.015027472514665074,
+   "proposed_credit_limit": 0.014696234143639067,
+   "credit_risk_score": 0.012201360651155438,
+   "device_distinct_emails_8w": 0.011232137834763614,
+   "bank_months_count": 0.009844921723775879,
+   "employment_status": 0.009799420702249631,
+   "prev_address_months_count": 0.009719936582375984,
+   "velocity_4w": 0.006878462792337207,
+   "days_since_request": 0.006358115683028899,
+   "intended_balcon_amount": 0.006297649130035526,
+   "bank_branch_count_8w": 0.005721592335925711,
+   "zip_count_4w": 0.003434638388059611,
+   "foreign_request": 0.0017655870772044224,
+   "session_length_in_minutes": 0.0012984201786548817,
+   "velocity_24h": 0.0011751606783943862,
+   "velocity_6h": 0.000720570573543374,
+   "phone_mobile_valid": 0.00044365670773558835,
+   "velocity_ratio_6h_4w": 0.0003622331610197334,
+   "credit_limit_per_income": 0.00019997603043600543,
+   "source": 0.0,
+   "payment_type": -2.7396862580677157e-05,
+   "velocity_ratio_24h_4w": -0.00026865972460556514
+  },
+  "resnet_mlp": {
+   "housing_status": 0.04061053748029636,
+   "device_os": 0.03799127302174248,
+   "proposed_credit_limit": 0.033252543783197114,
+   "phone_home_valid": 0.03319709121497965,
+   "has_other_cards": 0.027585277742159475,
+   "name_email_similarity": 0.025043454375593226,
+   "device_distinct_emails_8w": 0.01488145962417454,
+   "credit_risk_score": 0.014589692141439172,
+   "email_is_free": 0.013437102173623492,
+   "prev_address_months_count": 0.01209579212408605,
+   "date_of_birth_distinct_emails_4w": 0.011564562508700887,
+   "keep_alive_session": 0.009767167035599203,
+   "employment_status": 0.009533188252363147,
+   "income": 0.0072450277526924884,
+   "intended_balcon_amount": 0.005818526668252231,
+   "zip_count_4w": 0.003983726144942172,
+   "foreign_request": 0.003915579653033417,
+   "credit_limit_per_income": 0.0033204548369195988,
+   "bank_months_count": 0.0032750025733271535,
+   "velocity_ratio_24h_4w": 0.003199901098900495,
+   "phone_mobile_valid": 0.0031537136289589616,
+   "current_address_months_count": 0.002876139595282897,
+   "bank_branch_count_8w": 0.0027590404429409243,
+   "days_since_request": 0.0007916492934601782,
+   "velocity_4w": 0.0001248696550355255,
+   "velocity_ratio_6h_4w": 6.56493297893727e-05,
+   "source": -4.568695407701958e-05,
+   "velocity_6h": -0.0003065838856456393,
+   "session_length_in_minutes": -0.0003919592070650568,
+   "velocity_24h": -0.0006533602030762512,
+   "payment_type": -0.0032303469640625657
+  }
+ }
+}

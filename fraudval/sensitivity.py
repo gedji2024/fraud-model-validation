@@ -60,7 +60,7 @@ def sensitivity():
     tr, tu, cfg = split("train"), split("tune"), sel["models"][champ]["config"]
     velocity = {"velocity_6h", "velocity_24h", "velocity_4w", "velocity_ratio_6h_4w", "velocity_ratio_24h_4w"}
     abl = {}
-    for label, cols in {"without_velocity_features": [f for f in C.NUMERIC if f not in velocity],
+    for label, cols in {"reference_same_inputs": C.NUMERIC, "without_velocity_features": [f for f in C.NUMERIC if f not in velocity],
                         "with_customer_age": C.NUMERIC + [C.AGE]}.items():
         p = fit(champ, cfg, C.CANDIDATE_SEED, tr, tu, cols).predict(cal)
         t = M.threshold_at_fpr(y, p, C.TARGET_FPR)
