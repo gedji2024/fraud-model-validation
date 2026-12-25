@@ -103,8 +103,9 @@ class Page:
         """Real mouse click in the middle of the element returned by the JavaScript expression; False when there is none."""
         box = self.js(f"(() => {{const e = {code}; if (!e) return null; const b = e.getBoundingClientRect();"
                       "return [b.x + b.width / 2, b.y + b.height / 2]})()")
-        for kind in ("mousePressed", "mouseReleased") if box else ():
-            self.call("Input.dispatchMouseEvent", type=kind, x=box[0], y=box[1], button="left", clickCount=1)
+        for kind in ("mouseMoved", "mousePressed", "mouseReleased") if box else ():
+            self.call("Input.dispatchMouseEvent", type=kind, x=box[0], y=box[1],
+                      button="none" if kind == "mouseMoved" else "left", clickCount=int(kind != "mouseMoved"))
         return bool(box)
 
     def picture(self, name, **options):
@@ -136,18 +137,29 @@ VISUALS = """(() => {
 })()"""
 
 
+def close_callouts(view):
+    for closer in (".tutorial-popup .close-btn", "single-page-coachmark button"):
+        view.click(f"document.querySelector('{closer}')")
+    time.sleep(2)
+
+
 def user_refresh(view, connection):
-    """What the README asks the user to do: click Refresh now."""
-    assert view.click(FIND % ("button", '"Refresh now"')), "no Refresh now button"
-    for _ in range(60):
+    """What the README asks the user to do: click Refresh now. Returns the list of defects."""
+    close_callouts(view)
+    button, clicks = FIND % ("button", '"Refresh now"'), 0
+    for i in range(60):
+        if i % 10 == 0:   # the first click may only close the sign-in callout
+            clicks += view.click(button)
         time.sleep(2)
         try:
             if query(connection, "EVALUATE ROW(\"n\", COUNTROWS('Input Drift'))")[0][0]:
-                print("Refresh now: data loaded")
-                return
+                print(f"PASS | Refresh now: data loaded ({clicks} clicks)")
+                return []
         except Exception:   # the tables cannot be queried while they are being loaded
             pass
-    raise SystemExit("Refresh now did not load the data")
+    print(f"FAIL | Refresh now did not load the data ({clicks} clicks)")
+    view.picture("refresh_failed.png")
+    return ["Refresh now did not load the data"]
 
 
 def check_page(view, page, texts):
@@ -161,9 +173,7 @@ def check_page(view, page, texts):
         if now == before:
             break
         before = now
-    for closer in (".tutorial-popup .close-btn", "single-page-coachmark button"):
-        view.click(f"document.querySelector('{closer}')")
-    time.sleep(2)
+    close_callouts(view)
     box = view.js("(() => {const b = document.querySelector('[data-testid=\"display-area\"]').getBoundingClientRect();"
                   "return {x: b.x, y: b.y, width: b.width, height: b.height}})()")
     view.picture(f"{page.name}.png", clip={**box, "scale": 1.5})
@@ -191,12 +201,12 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     engine, canvas = connect(), report_view()
     engine.ChangeDatabase(query(engine, "SELECT [CATALOG_NAME] FROM $SYSTEM.DBSCHEMA_CATALOGS")[0][0])
-    user_refresh(canvas, engine)
+    defects = user_refresh(canvas, engine)
     refresh(engine)
     bad = run_checks(engine)
     expected_texts = E.displayed()
     pages = json.loads((REPORT / "pages" / "pages.json").read_text(encoding="utf-8"))["pageOrder"]
-    defects = [d for p in pages for d in check_page(canvas, REPORT / "pages" / p, expected_texts)]
+    defects += [d for p in pages for d in check_page(canvas, REPORT / "pages" / p, expected_texts)]
     canvas.picture("window.png")
     wrong = {**expected_texts, "recall": ["99.9%"]}
     assert check_page(canvas, REPORT / "pages" / "monitoring", wrong), "the display check must notice a wrong number"
