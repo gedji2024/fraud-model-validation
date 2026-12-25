@@ -120,13 +120,10 @@ def explore():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    explore()
     c = connect()
     refresh(c)
     bad = run_checks(c)
-    time.sleep(15)
-    for f in OUT.glob("target_*"):
-        f.rename(f.with_name("before_" + f.name))
-    explore()
     print("failed checks:", bad)
+    time.sleep(10)
+    explore()
     sys.exit(bool(bad))

@@ -33,6 +33,10 @@ Set-Content "$Out\desktop_version.txt" $version
 Remove-Item $setup
 
 $project = (Resolve-Path "$PSScriptRoot\..\FraudModelValidation.pbip").Path
+# Local debugging port of the report canvas. A policy, because the environment variable is ignored in an administrator session.
+$policy = "HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"
+New-Item -Force $policy | Out-Null
+Set-ItemProperty $policy -Name "PBIDesktop.exe" -Value "--remote-debugging-port=$DebugPort"
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$DebugPort"
 $desktop = Start-Process $exe -ArgumentList "`"$project`"" -PassThru
 
@@ -48,6 +52,7 @@ if (-not $port) { throw "Desktop never started its engine" }
 Write-Output "engine port $port"
 Start-Sleep 45
 Save-Screen "screen_ready"
+Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object CommandLine -notmatch "--type=" | Select-Object -ExpandProperty CommandLine
 
 python "$PSScriptRoot\verify.py" $port $DebugPort "$env:ProgramFiles\Microsoft Power BI Desktop" $Out
 $code = $LASTEXITCODE
