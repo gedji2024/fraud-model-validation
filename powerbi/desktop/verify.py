@@ -134,7 +134,7 @@ VISUALS = r"""(() => {
     }).map(m => m[0]);
   };
   return [...area.querySelectorAll('[data-testid="visual-container"]')].map(v => ({
-    lines: v.innerText.split('\\n').map(t => t.trim()).filter(t => t),
+    lines: v.innerText.split('\n').map(t => t.trim()).filter(t => t),
     drawn: [...v.querySelectorAll('svg text')].map(t => t.textContent.trim()).filter(t => t),
     scrollbars: [...v.querySelectorAll('.scroll-bar-div, .scroll-bar, .scrollbar')].filter(seen).length,
     cut: [...v.querySelectorAll('div, span, h3, p')].filter(e => e.children.length === 0 && e.textContent.trim() && seen(e)
