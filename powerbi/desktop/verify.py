@@ -10,11 +10,13 @@ import re
 import sys
 import time
 import urllib.request
+from collections import Counter
 from pathlib import Path
 
 import expected as E
 
 PORT, DEBUG, BIN, OUT = sys.argv[1], sys.argv[2], Path(sys.argv[3]), Path(sys.argv[4])
+REPORT = Path(__file__).resolve().parents[1] / "FraudModelValidation.Report" / "definition"
 ERRORS = re.compile(r"can.t display|see details|something.s wrong|fix this|error fetching|couldn.t load|no longer available", re.I)
 
 
@@ -97,33 +99,106 @@ class Page:
         return r["result"].get("value")
 
 
-def targets():
-    with urllib.request.urlopen(f"http://127.0.0.1:{DEBUG}/json", timeout=20) as f:
-        return json.load(f)
+    def click(self, code):
+        """Real mouse click in the middle of the element returned by the JavaScript expression; False when there is none."""
+        box = self.js(f"(() => {{const e = {code}; if (!e) return null; const b = e.getBoundingClientRect();"
+                      "return [b.x + b.width / 2, b.y + b.height / 2]})()")
+        for kind in ("mousePressed", "mouseReleased") if box else ():
+            self.call("Input.dispatchMouseEvent", type=kind, x=box[0], y=box[1], button="left", clickCount=1)
+        return bool(box)
+
+    def picture(self, name, **options):
+        (OUT / name).write_bytes(base64.b64decode(self.call("Page.captureScreenshot", format="png", **options)["data"]))
 
 
-def explore():
-    """Everything needed to understand what Desktop shows."""
-    for i, t in enumerate(targets()):
-        print("TARGET", t["type"], t["url"][:120], "|", t["title"])
-        if t["type"] != "page":
-            continue
+def report_view():
+    for _ in range(60):
         try:
-            p = Page(t)
-            text = p.js("document.body ? document.body.innerText : ''")
-            (OUT / f"target_{i}.txt").write_text(t["url"] + "\n" + text, encoding="utf-8")
-            (OUT / f"target_{i}.html").write_text(p.js("document.documentElement.outerHTML"), encoding="utf-8")
-            (OUT / f"target_{i}.png").write_bytes(base64.b64decode(p.call("Page.captureScreenshot", format="png")["data"]))
-        except Exception as e:
-            print("  not readable:", e)
+            with urllib.request.urlopen(f"http://127.0.0.1:{DEBUG}/json", timeout=20) as f:
+                return Page(next(t for t in json.load(f) if t["url"].endswith("/reportView.html")))
+        except (OSError, StopIteration):
+            time.sleep(2)
+    raise SystemExit("the report view of Desktop is not reachable")
+
+
+FIND = "[...document.querySelectorAll('%s')].find(e => e.textContent.trim() === %s)"
+VISUALS = """(() => {
+  const area = document.querySelector('[data-testid="display-area"]');
+  const seen = e => getComputedStyle(e).visibility === 'visible' && e.getBoundingClientRect().height > 0;
+  return [...area.querySelectorAll('[data-testid="visual-container"]')].map(v => ({
+    lines: v.innerText.split('\\n').map(t => t.trim()).filter(t => t),
+    drawn: [...v.querySelectorAll('svg text')].map(t => t.textContent.trim()).filter(t => t),
+    scrollbars: [...v.querySelectorAll('.scroll-bar-div, .scroll-bar, .scrollbar')].filter(seen).length,
+    cut: [...v.querySelectorAll('div, span, h3, p')].filter(e => e.children.length === 0 && e.textContent.trim() && seen(e)
+         && getComputedStyle(e).overflow === 'hidden' && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 3)
+         && !/visually-hidden/.test(e.className)).map(e => e.textContent.trim()),
+  }));
+})()"""
+
+
+def user_refresh(view, connection):
+    """What the README asks the user to do: click Refresh now."""
+    assert view.click(FIND % ("button", '"Refresh now"')), "no Refresh now button"
+    for _ in range(60):
+        time.sleep(2)
+        try:
+            if query(connection, "EVALUATE ROW(\"n\", COUNTROWS('Input Drift'))")[0][0]:
+                print("Refresh now: data loaded")
+                return
+        except Exception:   # the tables cannot be queried while they are being loaded
+            pass
+    raise SystemExit("Refresh now did not load the data")
+
+
+def check_page(view, page, texts):
+    """Opens the page as a user does, takes the picture, returns the list of defects."""
+    name = json.loads((page / "page.json").read_text(encoding="utf-8"))["displayName"]
+    view.click(FIND % ('[role="tab"]', json.dumps(name))) or view.click(FIND % (".textLabel", json.dumps(name)))
+    before = None
+    for _ in range(40):   # until nothing changes any more
+        time.sleep(3)
+        now = view.js(VISUALS)
+        if now == before:
+            break
+        before = now
+    for closer in (".tutorial-popup .close-btn", "single-page-coachmark button"):
+        view.click(f"document.querySelector('{closer}')")
+    time.sleep(2)
+    box = view.js("(() => {const b = document.querySelector('[data-testid=\"display-area\"]').getBoundingClientRect();"
+                  "return {x: b.x, y: b.y, width: b.width, height: b.height}})()")
+    view.picture(f"{page.name}.png", clip={**box, "scale": 1.5})
+    visuals = view.js(VISUALS)
+    (OUT / f"{page.name}.json").write_text(json.dumps(visuals, indent=1, ensure_ascii=False), encoding="utf-8")
+
+    files = [json.loads(p.read_text(encoding="utf-8")) for p in page.glob("visuals/*/visual.json")]
+    faults = [] if len(files) == len(visuals) else [f"{len(files)} visuals in the file, {len(visuals)} drawn"]
+    for v in visuals:
+        text = " ".join(v["lines"] + v["drawn"])
+        faults += [f"error message: {text[:200]}"] if ERRORS.search(text) else []
+        faults += [f"scrollbar in: {text[:60]}"] if v["scrollbars"] else []
+        faults += [f"cut text: {t}" for t in v["cut"] + [t for t in v["lines"] + v["drawn"] if "…" in t or t.endswith("...")]]
+    for f in files:
+        if f["name"] in texts:
+            title = f["visual"]["visualContainerObjects"]["title"][0]["properties"]["text"]["expr"]["Literal"]["Value"][1:-1]
+            found = [v for v in visuals if title in v["lines"]]
+            have = Counter(found[0]["lines"]) | Counter(found[0]["drawn"]) if len(found) == 1 else Counter()
+            faults += [f"{f['name']}: not displayed: {dict(missing)}"] if (missing := Counter(texts[f["name"]]) - have) else []
+    print("PASS" if not faults else "FAIL", f"page {name}: {len(visuals)} visuals", *faults, sep=" | ")
+    return faults
 
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    c = connect()
-    refresh(c)
-    bad = run_checks(c)
-    print("failed checks:", bad)
-    time.sleep(10)
-    explore()
-    sys.exit(bool(bad))
+    engine, canvas = connect(), report_view()
+    engine.ChangeDatabase(query(engine, "SELECT [CATALOG_NAME] FROM $SYSTEM.DBSCHEMA_CATALOGS")[0][0])
+    user_refresh(canvas, engine)
+    refresh(engine)
+    bad = run_checks(engine)
+    expected_texts = E.displayed()
+    pages = json.loads((REPORT / "pages" / "pages.json").read_text(encoding="utf-8"))["pageOrder"]
+    defects = [d for p in pages for d in check_page(canvas, REPORT / "pages" / p, expected_texts)]
+    canvas.picture("window.png")
+    wrong = {**expected_texts, "recall": ["99.9%"]}
+    assert check_page(canvas, REPORT / "pages" / "monitoring", wrong), "the display check must notice a wrong number"
+    print(f"DAX checks failed: {bad}; display defects: {len(defects)}")
+    sys.exit(bool(bad or defects))

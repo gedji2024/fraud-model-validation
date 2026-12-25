@@ -335,7 +335,7 @@ def line(name, box, title, sub, category, series, limits=(), top=None, names=Non
 
 
 def grid_style(size=10, align=()):
-    return {"grid": [props(gridVertical=False, gridHorizontal=True, gridHorizontalColor=LINE, rowPadding=5, textSize=size)],
+    return {"grid": [props(gridVertical=False, gridHorizontal=True, gridHorizontalColor=LINE, rowPadding=3, textSize=size)],
             "columnHeaders": [props(fontSize=size, bold=True, fontColor=INK, backColor="#F2F5F8", wordWrap=True)],
             "values": [props(fontSize=size, fontColorPrimary=INK, fontColorSecondary=INK, backColorPrimary="#FFFFFF",
                              backColorSecondary="#FFFFFF", wordWrap=True)],

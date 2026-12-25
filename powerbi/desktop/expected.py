@@ -6,6 +6,7 @@ grouping columns, filters and measures of one visual (tests/test_powerbi.py comp
 import csv
 import json
 import math
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -116,6 +117,29 @@ def checks():
             "Cost Sensitivity": sum(len(r["models"]) for r in T["costs"])}
     add("row counts", "EVALUATE UNION(" + ", ".join(f"ROW(\"t\", \"{t}\", \"n\", COUNTROWS('{t}'))" for t in size) + ")", 1,
         [[t, n] for t, n in size.items()])
+    return out
+
+
+def shown(v, digits, percent=False):
+    """Number as Power BI writes it: ties are rounded away from zero."""
+    d = (Decimal(repr(v)) * (100 if percent else 1)).quantize(Decimal(1).scaleb(-digits), ROUND_HALF_UP)
+    return f"{d:,}" + ("%" if percent else "")
+
+
+def displayed():
+    """{visual: texts that must be readable in it}, from the same expected rows, formatted as in the report."""
+    rows = {c["id"]: c["rows"] for c in checks()}
+    pct, cells = (lambda v: shown(v, 1, True)), (lambda name, n: [str(v) for r in rows[name] for v in r[:n]])
+    out = {k: cells(k, 1) for k in ("card_champion", "card_prauc", "card_criteria", "card_decision")}
+    out["prauc_by_model"] = [t for r in rows["prauc_by_model"] for t in (r[0], shown(r[1], 3))]
+    out["criteria_table"], out["metrics_table"] = cells("criteria_table", 5), cells("metrics_table", 6)
+    for k in ("recall", "fpr", "alert_rate", "precision", "cost_policy"):
+        out[k] = [t for r in rows[k] for t in (r[0], *map(pct, r[1:]))]
+    out["psi_matrix"] = [*{r[0] for r in rows["psi_matrix"]}, *MONTH.values(), *(shown(r[2], 3) for r in rows["psi_matrix"])]
+    out["fpr_by_age"] = [t for r in rows["fpr_by_age"] for t in (str(r[0]), pct(r[1]))]
+    out["age_group_table"] = [t for r in rows["age_group_table"] for t in (r[0], f"{r[1]:,}", *map(pct, r[2:]))]
+    out["cost_table"] = [*{r[0] for r in rows["cost_table"]}, *NAMES.values(), *(shown(r[2], 0) for r in rows["cost_table"])]
+    out["shap"] = [t for r in rows["shap"] for t in (r[0], shown(r[1], 3))]
     return out
 
 
