@@ -54,3 +54,5 @@ not redistributed here. If Kaggle is unavailable the script tries an
 Reference: Jesus et al.,
 [Turning the Tables](https://proceedings.neurips.cc/paper_files/paper/2022/hash/d9696563856bd350e4e7ac5e5812f23c-Abstract-Datasets_and_Benchmarks.html),
 NeurIPS 2022.
+
+The code is under the [MIT licence](LICENSE). It does not cover the dataset, which keeps its own terms.
