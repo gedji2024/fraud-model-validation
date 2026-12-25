@@ -1,6 +1,7 @@
 """Checks on the committed Power BI project. No Power BI and no network needed."""
 import csv
 import io
+import json
 import sys
 
 import pytest
@@ -38,3 +39,25 @@ def test_recovered_counts_reproduce_published_aggregates():
         assert rates(rows) == pytest.approx({k: want[k] for k in ("fpr", "recall", "alert_rate")})
     ratio = rates(young)["fpr"] / rates(old)["fpr"]
     assert ratio == pytest.approx(T["criteria"]["C7"]["value"])
+
+
+def test_desktop_checks_cover_every_visual_and_measure():
+    """The DAX sent to Power BI Desktop uses the fields, colours and filters of each visual, and all measures."""
+    sys.path.insert(0, str(V.HERE / "desktop"))
+    import expected as E
+    sent = {c["id"]: c["dax"] for c in E.checks()}
+    for path in (V.REPORT / "definition").glob("pages/*/visuals/*/visual.json"):
+        node = json.loads(path.read_text(encoding="utf-8"))
+        used = {f["Property"] for kind in ("Measure", "Column") for f in V.walk(node, kind)}
+        assert not used or all(f"[{name}]" in sent[node["name"]] for name in used), node["name"]
+    assert all(any(f"[{m}]" in dax for dax in sent.values()) for d in V.model().values() for m in d["measures"])
+
+
+def test_desktop_comparison_detects_a_wrong_value():
+    import expected as E
+    for check in E.checks():
+        assert not E.differences(check, check["rows"])
+        wrong = [list(r) for r in check["rows"]]
+        v = wrong[0][-1]
+        wrong[0][-1] = v + 1 if isinstance(v, int) else v * 1.000001 if isinstance(v, float) else f"{v}x"
+        assert E.differences(check, wrong) and E.differences(check, check["rows"][1:]), check["id"]
