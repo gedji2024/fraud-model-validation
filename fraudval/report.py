@@ -25,7 +25,7 @@ def civ(d, k=3):
 
 
 def pct(x, k=1):
-    return f"{100 * x:.{k}f}%"
+    return "n/a" if x != x else f"{100 * x:.{k}f}%"
 
 
 def values():
@@ -152,6 +152,12 @@ def values():
         v[k] = desc[k][2].format(r["value"])
     v.update(ch_frozen_fpr=v[f"{ch}_frozen_fpr"], ch_frozen_recall=v[f"{ch}_frozen_recall"],
              acc_none=pct(1 - T["prevalence"]), lr_cw=S["models"]["logreg"]["config"]["class_weight"])
+    by = {r["ratio"]: r["models"] for r in T["costs"]}
+    v.update(cost_gap_lr=pct(1 - b["cost_per_1000"] / base["models"]["logreg"]["cost_per_1000"]),
+             cost_alert_10=pct(by[10][ch]["alert_rate"]), cost_alert_160=pct(by[160][ch]["alert_rate"]))
+    worst = max((k for k in X["stress"] if k.startswith("missing_")), key=lambda k: X["stress"][k]["fpr_at_frozen_threshold"])
+    v.update(stress_worst=worst[8:], stress_worst_fpr=pct(X["stress"][worst]["fpr_at_frozen_threshold"]))
+    v["C2"], v["C4"] = pct(T["criteria"]["C2"]["value"]), pct(T["criteria"]["C4"]["value"], 2)
     v["log_first"] = load_json("test_access_log.json")[0]["utc"]
     return v, T, mon
 

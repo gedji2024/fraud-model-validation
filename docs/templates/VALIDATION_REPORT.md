@@ -4,7 +4,15 @@ Personal project, built with AI assistance. Synthetic public data. Every figure 
 
 ## 1. Recommendation: {{decision}}
 
-@@EXEC@@
+The champion, {{champion}}, passes {{n_passed}} of 7 pre-written criteria. It ranks and calibrates well enough for this
+exercise, and results barely move across seeds. Two criteria fail:
+
+- **Fairness (C7).** At the same threshold, honest applicants aged 50 and over are flagged {{fpr_times}} times as often as
+  younger ones ({{fpr_old}} against {{fpr_young}}).
+- **Input drift (C6).** `{{worst_psi}}` reaches a PSI of {{worst_psi_v}}, and {{n_psi_over}} inputs exceed 0.25.
+
+The neural network is not recommended: it is more complex and no better than the logistic regression. The logistic
+regression remains a credible fallback, close to the champion and easier to explain.
 
 {{criteria_table}}
 
@@ -47,7 +55,10 @@ its solver tolerance was tightened, which strengthened the baseline.
 
 {{paired_table}}
 
-@@PERF@@
+- LightGBM is ahead of both alternatives on PR-AUC, ROC-AUC and recall; every interval excludes 0. The gain over logistic
+  regression is small, with the recall interval starting close to 0.
+- The MLP is behind the logistic regression on ROC-AUC. On PR-AUC the seed 11 interval just includes 0, while the
+  five-seed mean interval is just below 0. There is no evidence that it helps here.
 
 The intervals reflect sampling of applications, not future months or retraining.
 
@@ -56,7 +67,9 @@ The intervals reflect sampling of applications, not future months or retraining.
 
 {{calib_table}}
 
-@@CALIB@@
+Mean predicted and observed rates agree closely overall (ratio {{C3}}), and the top decile is accurate. Decile 9 is
+under-predicted. Brier skill is low because fraud is rare and only partly predictable; the raw Brier score alone would
+look deceptively good. Section 10 shows that calibration is weaker within age groups.
 
 ![Calibration and monthly drift](calibration_and_drift.png)
 
@@ -71,7 +84,9 @@ The second minimises an **assumed** cost: 2,000 per missed fraud and 50 per aler
 {{cost_table}}
 
 At 40:1 the champion alerts on {{cost_alert}} of applications, catches {{cost_recall}} of frauds and costs {{cost_saving}}
-less than reviewing nobody. @@COST@@
+less than reviewing nobody. LightGBM is the cheapest model at every ratio tested, but only {{cost_gap_lr}} cheaper than logistic regression at 40:1.
+The best alert rate moves from {{cost_alert_10}} to {{cost_alert_160}} as the ratio goes from 10:1 to 160:1, so the cost
+assumption matters more than the choice of model.
 
 ## 7. Explainability
 PR-AUC lost when one input is shuffled (month 5, mean of 3 shuffles):
@@ -98,7 +113,13 @@ Largest input PSI against months 0-3 (computed in [psi.sql](../sql/psi.sql)):
 
 {{psi_table}}
 
-@@DRIFT@@
+- Inputs drift strongly, especially the velocity counts, whose decline was already visible in development. Very high PSI
+  values depend on the floor used for empty bins; read them as "distribution moved away", not as a precise size.
+- Performance did not collapse: PR-AUC fell by a relative {{C2}} from month 5 to the test months. The fraud rate also
+  rose, which helps PR-AUC, so this figure should not be read as proof of stability.
+- The realised FPR passes overall ({{C4}}) but month 6 alone is above the 6% limit.
+- Score PSI stays at or below {{score_psi_max}} while the FPR at a frozen threshold moves by more than a point. Decile PSI
+  misses changes in the top few percent of scores, so alert rate and FPR must be monitored directly.
 
 ## 10. Fairness by age
 Age was never an input. Champion at the frozen 5% FPR threshold, test months:
@@ -107,7 +128,12 @@ Age was never an input. Champion at the frozen 5% FPR threshold, test months:
 
 {{age_table}}
 
-@@FAIR@@
+- The FPR ratio (under 50 / 50 and over) is {{fpr_ratio}}, far from the 0.80 limit. FPR rises almost steadily with age;
+  the oldest groups are small and their values are imprecise.
+- Older applicants also have a higher observed fraud rate and a higher recall (recall ratio {{recall_ratio}}). The model
+  under-predicts their fraud rate, so the gap does not come from overestimating their average risk.
+- Removing age did not remove the gap: other inputs carry related information. With different base rates, equal FPR,
+  equal recall and calibration cannot in general all hold at once. The choice belongs to policy, not to the model.
 
 ## 11. Sensitivity tests
 Run on month 5 to keep the test set untouched:
@@ -116,10 +142,20 @@ Run on month 5 to keep the test set untouched:
 
 {{ablation_table}}
 
-@@SENS@@
+- Losing one important input raises the FPR at the frozen threshold, up to {{stress_worst_fpr}} for `{{stress_worst}}`. A
+  silent upstream failure would therefore overload reviewers.
+- Without the velocity inputs, PR-AUC falls only slightly. Removing the most drifting inputs is a realistic option.
+- Adding age does not improve PR-AUC and widens the FPR gap, which supports leaving it out.
+- Each ablation is one retraining with one seed, so differences of a few thousandths are not meaningful.
 
 ## 12. Conditions
-@@COND@@
+1. **Fairness (C7).** Human review only, never automatic refusal. Before any use, examine proxies for age and compare
+   mitigation options, then have the trade-off decided and documented by someone other than the developer.
+2. **Drift (C6).** Test a version without the velocity counts, monitor alert rate, FPR, precision and PSI monthly, and
+   recalibrate or retrain when realised FPR leaves the 4% to 6% band.
+
+Further recommendations: alert on missing key inputs, keep the logistic regression as a fallback, and obtain a review by
+someone who did not build the model.
 
 ## 13. Limitations
 - Synthetic data: performance on real applications is unknown.

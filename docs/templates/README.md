@@ -12,7 +12,10 @@ authors say it should not be used to train models for real fraud applications.
 
 {{metrics_table}}
 
-@@README_RESULT@@
+LightGBM won. Its PR-AUC advantage over logistic regression is {{diff_lightgbm_vs_logreg}}: consistent, but modest. The
+neural network did not beat the logistic regression (PR-AUC difference {{diff_resnet_mlp_vs_logreg}}; mean of five
+seeds {{diffseed_resnet_mlp_vs_logreg}}). The failed criteria are input drift and unequal false-positive rates by age:
+{{fpr_old}} for applicants aged 50 and over against {{fpr_young}} for younger ones.
 
 Recommendation, under criteria written beforehand: **{{decision}}** ({{n_failed}} of 7 criteria failed: {{failed}}).
 Full detail: [validation report](docs/VALIDATION_REPORT.md), [protocol](docs/PROTOCOL.md),
