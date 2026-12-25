@@ -1,0 +1,56 @@
+table 'Cost Ratio'
+	lineageTag: 8053ef31-faa3-577c-b169-7e2c45e2ac8e
+
+	column 'Cost Ratio'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 59023f65-6678-58b6-a2d5-40af152e2a41
+		summarizeBy: none
+		sourceColumn: cost_ratio
+
+		annotation SummarizationSetBy = User
+
+	column 'Cost Ratio Label'
+		dataType: string
+		lineageTag: 75d16098-52cc-5f62-977d-5ba0dfe659d6
+		summarizeBy: none
+		sourceColumn: cost_ratio_label
+		sortByColumn: 'Cost Ratio'
+
+		annotation SummarizationSetBy = User
+
+	column 'Cost Review Nobody'
+		dataType: double
+		isHidden
+		lineageTag: a31b24e1-a249-549b-9b78-cbfeb5c0f738
+		summarizeBy: none
+		sourceColumn: cost_review_nobody
+
+		annotation SummarizationSetBy = User
+
+	column 'Cost Review Everybody'
+		dataType: double
+		isHidden
+		lineageTag: d8ff6e6e-4e39-5610-a4c8-f7becbe270c8
+		summarizeBy: none
+		sourceColumn: cost_review_everybody
+
+		annotation SummarizationSetBy = User
+
+	partition 'Cost Ratio' = m
+		mode: import
+		source =
+				let
+					// Generated from powerbi/data/cost_ratios.csv by powerbi/build_project.py
+					Source = #table(type table [cost_ratio = Int64.Type, cost_ratio_label = text, cost_review_nobody = number, cost_review_everybody = number], {
+						{10, "10:1", 7019.135558579784, 50000.0},
+						{20, "20:1", 14038.271117159567, 50000.0},
+						{40, "40:1", 28076.542234319135, 50000.0},
+						{80, "80:1", 56153.08446863827, 50000.0},
+						{160, "160:1", 112306.16893727654, 50000.0}
+					})
+				in
+					Source
+
+	annotation PBI_ResultType = Table

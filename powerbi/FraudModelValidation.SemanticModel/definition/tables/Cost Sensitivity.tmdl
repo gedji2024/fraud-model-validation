@@ -1,0 +1,90 @@
+table 'Cost Sensitivity'
+	lineageTag: 294a169f-924a-5ab5-8437-01a45f96a7e6
+
+	/// Assumed cost per 1,000 test applications, arbitrary units. Needs one model and one ratio.
+	measure 'Cost per 1,000' = SELECTEDVALUE('Cost Sensitivity'[Cost Value])
+		formatString: #,0
+		lineageTag: 50fd4162-e558-5dc9-b5df-216149e81c83
+
+	/// Champion alert rate with the threshold re-optimised on month 5 for each ratio.
+	measure 'Champion Alert Rate by Cost' = CALCULATE(SELECTEDVALUE('Cost Sensitivity'[Alert Rate Value]), REMOVEFILTERS('Fraud Model'), 'Fraud Model'[Is Champion] = TRUE())
+		formatString: 0.0%
+		lineageTag: 46c42af0-85da-5b85-9129-d08c907786f2
+
+	/// Champion recall with the threshold re-optimised on month 5 for each ratio.
+	measure 'Champion Recall by Cost' = CALCULATE(SELECTEDVALUE('Cost Sensitivity'[Recall Value]), REMOVEFILTERS('Fraud Model'), 'Fraud Model'[Is Champion] = TRUE())
+		formatString: 0.0%
+		lineageTag: f8a16655-509c-59fc-b00f-1f01b4208dbe
+
+	column 'Cost Ratio'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5a0a48e7-6351-54d0-adcf-c9f9fe8f98aa
+		summarizeBy: none
+		sourceColumn: cost_ratio
+
+		annotation SummarizationSetBy = User
+
+	column 'Model Key'
+		dataType: string
+		isHidden
+		lineageTag: aae58915-6d16-52cf-8f09-1299d6bb4f0e
+		summarizeBy: none
+		sourceColumn: model_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Cost Value'
+		dataType: double
+		isHidden
+		lineageTag: bf2ec05d-b777-5f33-a55c-976d586ff444
+		summarizeBy: none
+		sourceColumn: cost_per_1000
+
+		annotation SummarizationSetBy = User
+
+	column 'Alert Rate Value'
+		dataType: double
+		isHidden
+		lineageTag: 126589a5-3139-59d1-a35c-f3ee59f16716
+		summarizeBy: none
+		sourceColumn: alert_rate
+
+		annotation SummarizationSetBy = User
+
+	column 'Recall Value'
+		dataType: double
+		isHidden
+		lineageTag: 708853ac-5a05-59af-bd81-722cc362ab85
+		summarizeBy: none
+		sourceColumn: recall
+
+		annotation SummarizationSetBy = User
+
+	partition 'Cost Sensitivity' = m
+		mode: import
+		source =
+				let
+					// Generated from powerbi/data/cost_sensitivity.csv by powerbi/build_project.py
+					Source = #table(type table [cost_ratio = Int64.Type, model_key = text, cost_per_1000 = number, alert_rate = number, recall = number], {
+						{10, "logreg", 5829.687187516767, 0.021330562750291448, 0.32140375260597637},
+						{10, "lightgbm", 5699.206384047685, 0.022964621410558456, 0.3516330785267547},
+						{10, "resnet_mlp", 5992.117496134354, 0.016823487520181844, 0.2661570535093815},
+						{20, "logreg", 9461.443532298266, 0.05148016447897918, 0.5093815149409312},
+						{20, "lightgbm", 9251.69868933862, 0.053431279297208444, 0.5312717164697707},
+						{20, "resnet_mlp", 9696.796757247172, 0.048870548409597536, 0.4833217512161223},
+						{40, "logreg", 14482.637517011282, 0.10800396076308101, 0.6765114662960389},
+						{40, "lightgbm", 14208.50588505007, 0.133739165215525, 0.7321056289089646},
+						{40, "resnet_mlp", 14897.249415885, 0.1287833335772227, 0.6987491313412092},
+						{80, "logreg", 21191.301930140333, 0.16940066630571043, 0.7734537873523281},
+						{80, "lightgbm", 20218.671193253045, 0.24087000209744844, 0.854412786657401},
+						{80, "resnet_mlp", 21615.18162440064, 0.18451205057289607, 0.7793606671299513},
+						{160, "logreg", 28480.42300169259, 0.284745696572379, 0.8731758165392633},
+						{160, "lightgbm", 27441.21047163323, 0.31937310680890296, 0.8978457261987491},
+						{160, "resnet_mlp", 29859.617288828405, 0.3638390135163479, 0.8961084086170952}
+					})
+				in
+					Source
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,28 @@
+relationship 2168297c-5c93-5b49-8a09-b73af2676957
+	fromColumn: 'Model Metrics'.'Model Key'
+	toColumn: 'Fraud Model'.'Model Key'
+
+relationship 1b493717-dfe2-56f8-a2ea-29ae2bf32d90
+	fromColumn: 'Cost Sensitivity'.'Model Key'
+	toColumn: 'Fraud Model'.'Model Key'
+
+relationship f057773a-da93-533c-82c4-91a6e2f4e9fd
+	fromColumn: 'Cost Sensitivity'.'Cost Ratio'
+	toColumn: 'Cost Ratio'.'Cost Ratio'
+
+relationship f1c353a8-4897-5c36-a586-7c441d3607c9
+	fromColumn: 'Monthly Monitoring'.Month
+	toColumn: Month.Month
+
+relationship a4ff8f5c-b7d8-51b9-b530-1e500745f773
+	fromColumn: 'Input Drift'.Month
+	toColumn: Month.Month
+
+relationship 72803102-7228-555d-a8e6-4d71314b0e5d
+	fromColumn: 'Input Drift'.Input
+	toColumn: Input.Input
+
+relationship b781dcf9-deca-5f9b-8dc7-eea4acef29fb
+	fromColumn: 'Input Importance'.Input
+	toColumn: Input.Input
+

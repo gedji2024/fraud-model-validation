@@ -1,0 +1,88 @@
+table Criteria
+	lineageTag: b3babb83-331e-57ac-871c-d71844d11223
+
+	/// Number of acceptance criteria.
+	measure 'Criteria Count' = COUNTROWS(Criteria)
+		formatString: 0
+		lineageTag: dbb40b22-6bc6-5cf5-81ff-538a0f6bb278
+
+	/// Criteria that passed.
+	measure 'Criteria Passed' = COUNTROWS(FILTER(Criteria, Criteria[Outcome] = "Pass")) + 0
+		formatString: 0
+		lineageTag: 77ec3981-a96f-546f-af79-be5a6e6190fc
+
+	/// Passed criteria out of all criteria.
+	measure 'Criteria Summary' = [Criteria Passed] & " of " & [Criteria Count]
+		lineageTag: bc4e0b7e-ec2b-5da8-81b7-2520cd051aff
+
+	/// Text colour of the outcome.
+	measure 'Outcome Colour' = IF(SELECTEDVALUE(Criteria[Outcome]) = "Fail", "#B5432A", "#2E7D4F")
+		lineageTag: 430afaa2-65b3-5aac-ac18-43f67b73acb2
+
+	column ID
+		dataType: string
+		lineageTag: 62c0a489-7077-5106-bb7a-25aa9da8d75f
+		summarizeBy: none
+		sourceColumn: criterion_id
+
+		annotation SummarizationSetBy = User
+
+	column Criterion
+		dataType: string
+		lineageTag: 5be92426-dd20-57c2-b19c-e1771417f961
+		summarizeBy: none
+		sourceColumn: criterion
+
+		annotation SummarizationSetBy = User
+
+	column Threshold
+		dataType: string
+		lineageTag: 2d2d70aa-b223-5bfd-a3b9-dddae3eaf908
+		summarizeBy: none
+		sourceColumn: threshold
+
+		annotation SummarizationSetBy = User
+
+	column 'Result Value'
+		dataType: double
+		isHidden
+		lineageTag: ff17c3cc-aeeb-516c-a9de-058b00e831ae
+		summarizeBy: none
+		sourceColumn: result
+
+		annotation SummarizationSetBy = User
+
+	column Result
+		dataType: string
+		lineageTag: 7e1946f2-94a5-5ece-bd15-3cc6a0d3dad0
+		summarizeBy: none
+		sourceColumn: result_text
+
+		annotation SummarizationSetBy = User
+
+	column Outcome
+		dataType: string
+		lineageTag: 4188ae19-bc64-52d7-8488-ea02e3146fdf
+		summarizeBy: none
+		sourceColumn: outcome
+
+		annotation SummarizationSetBy = User
+
+	partition Criteria = m
+		mode: import
+		source =
+				let
+					// Generated from powerbi/data/criteria.csv by powerbi/build_project.py
+					Source = #table(type table [criterion_id = text, criterion = text, threshold = text, result = number, result_text = text, outcome = text], {
+						{"C1", "PR-AUC lift over prevalence, lower CI bound", "≥ 5.0", 12.86647823594836, "12.9", "Pass"},
+						{"C2", "Relative PR-AUC drop, month 5 to test", "≤ 0.2", 0.009215860868468262, "0.009", "Pass"},
+						{"C3", "Predicted / observed fraud rate", "0.8 to 1.25", 0.9744292226094705, "0.974", "Pass"},
+						{"C4", "Realised FPR, 5% target", "0.04 to 0.06", 0.05811520137731098, "0.0581", "Pass"},
+						{"C5", "Seed standard deviation of PR-AUC", "≤ 0.01", 0.0010014798187230882, "0.0010", "Pass"},
+						{"C6", "Largest input PSI, months 6-7", "≤ 0.25", 4.504799252182195, "4.505", "Fail"},
+						{"C7", "FPR parity between age groups", "≥ 0.8", 0.431597353620791, "0.432", "Fail"}
+					})
+				in
+					Source
+
+	annotation PBI_ResultType = Table

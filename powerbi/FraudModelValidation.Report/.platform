@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "FraudModelValidation"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "830b45eb-9e98-5abe-96d5-76f227957a4e"
+  }
+}

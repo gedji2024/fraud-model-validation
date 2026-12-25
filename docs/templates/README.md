@@ -23,6 +23,10 @@ Full detail: [validation report](docs/VALIDATION_REPORT.md), [protocol](docs/PRO
 
 ![Calibration and monthly drift](docs/calibration_and_drift.png)
 
+## Power BI dashboard
+[powerbi/](powerbi) holds a Power BI project (TMDL model, three-page PBIR report) generated from `results/`. It passes offline
+format checks but has not been opened in Power BI Desktop yet.
+
 ## Method in brief
 - Time order: train on months 0-3, tune on 4, calibrate and choose on 5, test once on 6-7.
 - Logistic regression, LightGBM and a residual MLP in PyTorch: 8 configurations and 5 seeds each.

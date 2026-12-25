@@ -1,0 +1,135 @@
+table 'Fairness by Age'
+	lineageTag: b614c15c-29d8-5686-9bf9-a7f01c20d431
+
+	/// Test applications.
+	measure 'Age Applications' = SUM('Fairness by Age'[Age Applications Count])
+		formatString: #,0
+		lineageTag: 63e3a533-fa09-5865-8d42-4a803e07ac05
+
+	/// Observed frauds / applications.
+	measure 'Age Fraud Rate' = DIVIDE(SUM('Fairness by Age'[Age Frauds Count]), [Age Applications])
+		formatString: 0.0%
+		lineageTag: 8345e4da-22ed-5473-b56f-e980e473da84
+
+	/// Honest applications flagged / honest applications.
+	measure 'Age False Positive Rate' = DIVIDE(SUM('Fairness by Age'[Age False Positives]), [Age Applications] - SUM('Fairness by Age'[Age Frauds Count]))
+		formatString: 0.0%
+		lineageTag: f24eed22-e7c4-5ec4-b9e8-96666c413c4a
+
+	/// Frauds caught / frauds. Blank when the group has no fraud.
+	measure 'Age Recall' = DIVIDE(SUM('Fairness by Age'[Age True Positives]), SUM('Fairness by Age'[Age Frauds Count]))
+		formatString: 0.0%
+		lineageTag: 63d7c859-0616-5b04-b488-3df20eced11a
+
+	/// Alerts / applications.
+	measure 'Age Alert Rate' = DIVIDE(SUM('Fairness by Age'[Age Alerts Count]), [Age Applications])
+		formatString: 0.0%
+		lineageTag: 70bfa3ed-fb17-50e4-8f63-25d0f6ac13ce
+
+	/// FPR under 50 / FPR 50 and over. Criterion C7 requires at least 0.8.
+	measure 'FPR Parity Ratio' = DIVIDE(CALCULATE([Age False Positive Rate], REMOVEFILTERS('Fairness by Age'), 'Fairness by Age'[Age Group Order] = 1), CALCULATE([Age False Positive Rate], REMOVEFILTERS('Fairness by Age'), 'Fairness by Age'[Age Group Order] = 2))
+		formatString: 0.000
+		lineageTag: 3a24e8d0-2272-55c6-ac59-de73636c14e9
+
+	/// Highlights applicants aged 50 and over.
+	measure 'Age Colour' = IF(SELECTEDVALUE('Fairness by Age'[Age Group Order]) = 2, "#B5432A", "#6B7785")
+		lineageTag: 2e64599c-ed57-50c1-a013-606e8a94cb75
+
+	column Age
+		dataType: int64
+		formatString: 0
+		lineageTag: 5b6373e0-b633-5e87-9bf4-41ee0e77401d
+		summarizeBy: none
+		sourceColumn: age_value
+
+		annotation SummarizationSetBy = User
+
+	column 'Age Group'
+		dataType: string
+		lineageTag: 276203c5-6a78-5f2f-9a1c-835b76369ffd
+		summarizeBy: none
+		sourceColumn: age_group
+		sortByColumn: 'Age Group Order'
+
+		annotation SummarizationSetBy = User
+
+	column 'Age Group Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 099e4d77-f77d-5f32-ab96-cb34d4a9ad75
+		summarizeBy: none
+		sourceColumn: age_group_order
+
+		annotation SummarizationSetBy = User
+
+	column 'Age Applications Count'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: ea2f80db-2887-5ff7-84f2-3107cf6078ed
+		summarizeBy: none
+		sourceColumn: applications
+
+		annotation SummarizationSetBy = User
+
+	column 'Age Frauds Count'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: f905b580-0f7c-5fa1-b6ce-8f9e7de93e96
+		summarizeBy: none
+		sourceColumn: frauds
+
+		annotation SummarizationSetBy = User
+
+	column 'Age Alerts Count'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 73754d68-b17a-5a96-a84a-48f9ae626e13
+		summarizeBy: none
+		sourceColumn: alerts
+
+		annotation SummarizationSetBy = User
+
+	column 'Age True Positives'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9c162d04-f011-5cd5-b640-a858ec89882d
+		summarizeBy: none
+		sourceColumn: true_positives
+
+		annotation SummarizationSetBy = User
+
+	column 'Age False Positives'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c4c6d0cf-0974-5bcd-8a92-41038177767d
+		summarizeBy: none
+		sourceColumn: false_positives
+
+		annotation SummarizationSetBy = User
+
+	partition 'Fairness by Age' = m
+		mode: import
+		source =
+				let
+					// Generated from powerbi/data/fairness_by_age.csv by powerbi/build_project.py
+					Source = #table(type table [age_value = Int64.Type, age_group = text, age_group_order = Int64.Type, applications = Int64.Type, frauds = Int64.Type, alerts = Int64.Type, true_positives = Int64.Type, false_positives = Int64.Type], {
+						{10, "Under 50", 1, 5096, 22, 119, 7, 112},
+						{20, "Under 50", 1, 46341, 309, 1330, 124, 1206},
+						{30, "Under 50", 1, 63322, 714, 3093, 341, 2752},
+						{40, "Under 50", 1, 56473, 844, 4549, 510, 4039},
+						{50, "50 and over", 2, 25676, 630, 3096, 417, 2679},
+						{60, "50 and over", 2, 6464, 277, 953, 185, 768},
+						{70, "50 and over", 2, 1339, 68, 192, 46, 146},
+						{80, "50 and over", 2, 284, 14, 52, 12, 40},
+						{90, "50 and over", 2, 16, 0, 5, 0, 5}
+					})
+				in
+					Source
+
+	annotation PBI_ResultType = Table

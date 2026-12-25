@@ -1,0 +1,10 @@
+age_value,age_group,age_group_order,applications,frauds,alerts,true_positives,false_positives
+10,Under 50,1,5096,22,119,7,112
+20,Under 50,1,46341,309,1330,124,1206
+30,Under 50,1,63322,714,3093,341,2752
+40,Under 50,1,56473,844,4549,510,4039
+50,50 and over,2,25676,630,3096,417,2679
+60,50 and over,2,6464,277,953,185,768
+70,50 and over,2,1339,68,192,46,146
+80,50 and over,2,284,14,52,12,40
+90,50 and over,2,16,0,5,0,5

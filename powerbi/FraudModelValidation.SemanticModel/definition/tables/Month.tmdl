@@ -1,0 +1,45 @@
+table Month
+	lineageTag: 0927f89a-b4f6-5611-a58d-f153fb662439
+
+	column Month
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 72542a5e-1289-5f25-af34-2aaeb7b8b057
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = User
+
+	column 'Month Label'
+		dataType: string
+		lineageTag: a6b8b723-04eb-5feb-b590-aa297803df6a
+		summarizeBy: none
+		sourceColumn: month_label
+		sortByColumn: Month
+
+		annotation SummarizationSetBy = User
+
+	column Role
+		dataType: string
+		lineageTag: 2eca8841-6cfc-5d9b-b878-a892f4ed608f
+		summarizeBy: none
+		sourceColumn: role
+
+		annotation SummarizationSetBy = User
+
+	partition Month = m
+		mode: import
+		source =
+				let
+					// Generated from powerbi/data/months.csv by powerbi/build_project.py
+					Source = #table(type table [month = Int64.Type, month_label = text, role = text], {
+						{4, "M4 dev", "tune"},
+						{5, "M5 dev", "calibrate"},
+						{6, "M6 test", "test"},
+						{7, "M7 test", "test"}
+					})
+				in
+					Source
+
+	annotation PBI_ResultType = Table
