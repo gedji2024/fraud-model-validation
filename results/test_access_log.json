@@ -1,0 +1,9 @@
+[
+ {
+  "utc": "2026-12-25T00:06:22+00:00",
+  "purpose": "first and only evaluation",
+  "protocol_sha256": "027e384659b2368e9c38761c8358d9b552e54e2f43239c574b1bcb2974198c9b",
+  "config_sha256": "9eddd3b14cdff4a54dab0efa6015e7583e3c655a246fe9c9b458582641bb589f",
+  "selection_sha256": "b091b752c27c114cfd844ec2e14c5d1869af18b8ac7e55311ea9564816ccf832"
+ }
+]
