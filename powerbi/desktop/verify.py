@@ -123,9 +123,16 @@ def report_view():
 
 
 FIND = "[...document.querySelectorAll('%s')].find(e => e.textContent.trim() === %s)"
-VISUALS = """(() => {
+VISUALS = r"""(() => {
   const area = document.querySelector('[data-testid="display-area"]');
   const seen = e => getComputedStyle(e).visibility === 'visible' && e.getBoundingClientRect().height > 0;
+  const split = e => {   // words broken in the middle, on two lines
+    const node = [...e.childNodes].find(n => n.nodeType === 3), range = document.createRange();
+    return !node ? [] : [...node.data.matchAll(/[^\s-]+/g)].filter(m => {
+      range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
+      return new Set([...range.getClientRects()].map(b => Math.round(b.top))).size > 1;
+    }).map(m => m[0]);
+  };
   return [...area.querySelectorAll('[data-testid="visual-container"]')].map(v => ({
     lines: v.innerText.split('\\n').map(t => t.trim()).filter(t => t),
     drawn: [...v.querySelectorAll('svg text')].map(t => t.textContent.trim()).filter(t => t),
@@ -133,6 +140,7 @@ VISUALS = """(() => {
     cut: [...v.querySelectorAll('div, span, h3, p')].filter(e => e.children.length === 0 && e.textContent.trim() && seen(e)
          && getComputedStyle(e).overflow === 'hidden' && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 3)
          && !/visually-hidden/.test(e.className)).map(e => e.textContent.trim()),
+    split: [...v.querySelectorAll('div, span, h3, p')].filter(e => seen(e) && !/visually-hidden/.test(e.className)).flatMap(split),
   }));
 })()"""
 
@@ -190,6 +198,7 @@ def check_page(view, page, texts):
         faults += [f"error message: {text[:200]}"] if ERRORS.search(text) else []
         faults += [f"scrollbar in: {text[:60]}"] if v["scrollbars"] else []
         faults += [f"cut text: {t}" for t in v["cut"] + [t for t in v["lines"] + v["drawn"] if "…" in t or t.endswith("...")]]
+        faults += [f"word on two lines: {t}" for t in v["split"]]
     for f in files:
         if f["name"] in texts:
             title = f["visual"]["visualContainerObjects"]["title"][0]["properties"]["text"]["expr"]["Literal"]["Value"][1:-1]
