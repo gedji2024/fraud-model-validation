@@ -81,10 +81,11 @@ the mean token to the actual one. Mean completeness error: {{ig_gap}} log-odds, 
   {{rho_ft_integrated_gradients_vs_lightgbm_sub_shap}}. Two FT-Transformers trained on different subsamples agree at
   {{rho_ft_integrated_gradients_vs_ft_draw2_integrated_gradients}}, so the two model families differ no more than two runs of the same one.
 - **One visible difference.** The FT-Transformer puts `current_address_months_count` first; LightGBM ranks it ninth.
-- **The method matters more than the model.** Inside one model, attribution and permutation agree less:
+- **The method also changes the ranking.** Inside one model, attribution and permutation agree less:
   {{rho_ft_integrated_gradients_vs_ft_transformer_permutation}} for the FT-Transformer, {{rho_lightgbm_sub_shap_vs_lightgbm_sub_permutation}} for LightGBM. With the same permutation method, the two models
   agree at {{rho_ft_transformer_permutation_vs_lightgbm_sub_permutation}}.
-- TabICLv2 has permutation importance only, with one shuffle per input instead of three.
+- TabICLv2 has permutation importance only, with one shuffle per input instead of three. It agrees less with LightGBM
+  ({{rho_tabicl_permutation_vs_lightgbm_sub_permutation}}); part of this gap may be noise.
 
 These methods say what a model uses, not what causes fraud. Permutation values rest on {{explain_frauds}} frauds and are noisy.
 

@@ -145,10 +145,11 @@ the mean token to the actual one. Mean completeness error: 0.0053 log-odds, for 
   0.94. Two FT-Transformers trained on different subsamples agree at
   0.91, so the two model families differ no more than two runs of the same one.
 - **One visible difference.** The FT-Transformer puts `current_address_months_count` first; LightGBM ranks it ninth.
-- **The method matters more than the model.** Inside one model, attribution and permutation agree less:
+- **The method also changes the ranking.** Inside one model, attribution and permutation agree less:
   0.73 for the FT-Transformer, 0.77 for LightGBM. With the same permutation method, the two models
   agree at 0.89.
-- TabICLv2 has permutation importance only, with one shuffle per input instead of three.
+- TabICLv2 has permutation importance only, with one shuffle per input instead of three. It agrees less with LightGBM
+  (0.76); part of this gap may be noise.
 
 These methods say what a model uses, not what causes fraud. Permutation values rest on 120 frauds and are noisy.
 
