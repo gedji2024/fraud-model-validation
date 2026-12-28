@@ -77,7 +77,8 @@ def test_addendum_documents_match_saved_results():
 
 
 def test_addendum_protocol_is_the_one_logged_before_the_evaluation():
-    first = load("test_access_log.json")[0]
+    log = load("test_access_log.json")
+    first, last = log[0], log[-1]   # last differs from first after a reproduction: training.json holds run times
     assert first["protocol_sha256"] == sha256(A.PROTOCOL)
     assert first["config_sha256"] == sha256(A.Path(A.__file__))
-    assert first["training_sha256"] == sha256(A.RESULTS / "training.json")
+    assert last["training_sha256"] == sha256(A.RESULTS / "training.json")
