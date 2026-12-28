@@ -20,7 +20,8 @@ DOCUMENTS = {"VALIDATION_ADDENDUM.md": C.ROOT / "docs" / "VALIDATION_ADDENDUM.md
 
 
 def interval(d: dict, scale: float = 1, k: int = 3) -> str:
-    return civ(dict(value=scale * d["value"], ci95=[scale * x for x in d["ci95"]]), k)
+    clean = lambda x: round(scale * x, k) + 0.0   # avoids "-0.0"
+    return civ(dict(value=clean(d["value"]), ci95=[clean(x) for x in d["ci95"]]), k)
 
 
 def ms(d: dict, k: int = 1) -> list[str]:
@@ -29,13 +30,14 @@ def ms(d: dict, k: int = 1) -> list[str]:
 
 def values() -> dict[str, object]:
     T, S, G = load("test_metrics.json"), load("training.json"), load("subsample_selection.json")
-    X, L, V = load("explainability.json"), load("latency_models.json"), load("serving_check.json")
+    L, V = load("latency_models.json"), load("serving_check.json")
     M, P, order = T["models"], T["paired"], [n for n in LABEL if n in T["models"]]
     ch, v = G["chosen"], {}
     v.update(size=f"{ch['size']:,}", fraud_share=ch["fraud_share"], sub_frauds=f"{ch['frauds']:,}",
              n_test=f"{T['n_test']:,}", frauds_test=f"{T['frauds_test']:,}", n_boot=f"{T['n_boot']:,}",
              access=load("test_access_log.json")[0]["utc"], accesses=len(load("test_access_log.json")),
              published=f"{T['champion_check']['published_pr_auc']:.6f}", refitted=f"{T['champion_check']['refitted_pr_auc']:.6f}")
+    v["fraud_share"] = "frauds raised to 10%" if ch["fraud_share"] == "enriched" else "natural fraud rate"
     v["grid_table"] = table(["Rows", "Fraud share", "Frauds", "TabICLv2, 1 member", "LightGBM", "Logistic regression"],
                             [[f"{r['size']:,}", r["fraud_share"], f"{r['frauds']:,}"]
                              + [f"{r[n]:.4f}" for n in ("tabicl", "lightgbm_sub", "logreg_sub")] for r in G["grid"]])
@@ -64,17 +66,6 @@ def values() -> dict[str, object]:
                                 [[LABEL[n], pct(M[n]["frozen"]["fpr"], 2), pct(M[n]["frozen"]["recall"]),
                                   pct(M[n]["fairness"]["under_50"]["fpr"], 2), pct(M[n]["fairness"]["from_50"]["fpr"], 2),
                                   interval(M[n]["metrics"]["fpr_ratio_young_over_old"], k=2)] for n in order])
-    imp = pd.read_csv(A.RESULTS / "importance.csv", index_col="input")
-    shown = ["lightgbm_sub_shap", "lightgbm_full_shap", "ft_integrated_gradients", "tabicl_permutation"]
-    v["importance_table"] = table(["Rank"] + [SOURCE[c] for c in shown],
-                                  [[i + 1] + [imp[c].nlargest(10).index[i] for c in shown] for i in range(10)])
-    v["agreement_table"] = table(["Pair", "Spearman, 31 inputs", "Shared in top 10"],
-                                 [[" / ".join(SOURCE[x] for x in k.split(" ~ ")), f"{d['spearman']:.2f}", d["top10_overlap"]]
-                                  for k, d in X["agreement"].items()])
-    for k, d in X["agreement"].items():
-        v["rho_" + k.replace(" ~ ", "_vs_")] = f"{d['spearman']:.2f}"
-    v.update(explain_rows=f"{X['rows']:,}", explain_frauds=X["frauds"], ig_gap=f"{X['completeness_gap']:.4f}",
-             ig_scale=f"{X['mean_abs_logit_change']:.2f}")
     v["latency_table"] = table(["Model", "First call (s)", "One row p50 (ms)", "p95", "p99", "Batch rows per second"],
                                [[LABEL[n], f"{d['first_call_s']:.1f}"] + ms(d["single_ms"]) + [f"{d['batch_rows_per_s']:,.0f}"]
                                 for n, d in L["models"].items()])

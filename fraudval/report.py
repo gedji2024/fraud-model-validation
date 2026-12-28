@@ -158,6 +158,7 @@ def values():
     worst = max((k for k in X["stress"] if k.startswith("missing_")), key=lambda k: X["stress"][k]["fpr_at_frozen_threshold"])
     v.update(stress_worst=worst[8:], stress_worst_fpr=pct(X["stress"][worst]["fpr_at_frozen_threshold"]))
     v["C2"], v["C4"] = pct(T["criteria"]["C2"]["value"]), pct(T["criteria"]["C4"]["value"], 2)
+    v["addendum"] = (C.ROOT / "results_addendum" / "readme_section.md").read_text().strip()   # see challengers/report.py
     v["log_first"] = load_json("test_access_log.json")[0]["utc"]
     return v, T, mon
 

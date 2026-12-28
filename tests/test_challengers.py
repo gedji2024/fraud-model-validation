@@ -8,8 +8,10 @@ from challengers import config as A
 from challengers import evaluate as E
 from challengers import explain as X
 from challengers import models as Mo
-from challengers.data import subsample
+from challengers import report as R
+from challengers.data import load, subsample
 from fraudval import config as C
+from fraudval.data import sha256
 
 
 @pytest.fixture(scope="module")
@@ -66,3 +68,16 @@ def test_addendum_evaluation_opens_the_test_months_once(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         E.log_access(False)
     E.log_access(True)
+
+
+def test_addendum_documents_match_saved_results():
+    v = R.values()
+    for name, target in R.DOCUMENTS.items():
+        assert target.read_text() == R.document(name, v)
+
+
+def test_addendum_protocol_is_the_one_logged_before_the_evaluation():
+    first = load("test_access_log.json")[0]
+    assert first["protocol_sha256"] == sha256(A.PROTOCOL)
+    assert first["config_sha256"] == sha256(A.Path(A.__file__))
+    assert first["training_sha256"] == sha256(A.RESULTS / "training.json")

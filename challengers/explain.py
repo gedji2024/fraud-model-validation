@@ -79,15 +79,16 @@ def explain() -> None:
     for name, m in (("lightgbm_sub", lgb_sub), ("lightgbm_full", lgb_full)):
         values, x = m.shap(rows)
         imp[f"{name}_shap"] = pd.Series(np.abs(values).mean(0), index=x.columns)
-    for name, m in (("ft_transformer", ftt), ("lightgbm_sub", lgb_sub), ("tabicl", context)):
-        imp[f"{name}_permutation"] = pd.Series(permutation(m, rows, repeats=1 if name == "tabicl" else 3))
-        print("permutation done:", name, flush=True)
     pairs = [("ft_integrated_gradients", "lightgbm_sub_shap"), ("ft_integrated_gradients", "lightgbm_full_shap"),
              ("lightgbm_sub_shap", "lightgbm_full_shap"), ("ft_integrated_gradients", "ft_draw2_integrated_gradients"),
              ("ft_integrated_gradients", "ft_transformer_permutation"), ("lightgbm_sub_shap", "lightgbm_sub_permutation"),
              ("ft_transformer_permutation", "lightgbm_sub_permutation"), ("tabicl_permutation", "lightgbm_sub_permutation")]
-    imp.rename_axis("input").sort_values("lightgbm_sub_shap", ascending=False).to_csv(A.RESULTS / "importance.csv")
-    save(dict(rows=len(rows), month=C.CAL_MONTH, frauds=int(rows[C.TARGET].sum()), completeness_gap=gap,
-              mean_abs_logit_change=float(att.sum(1).abs().mean()),
-              agreement={f"{a} ~ {b}": agreement(imp[a], imp[b]) for a, b in pairs}), "explainability.json")
+    for name, m in (("ft_transformer", ftt), ("lightgbm_sub", lgb_sub), ("tabicl", context)):   # TabICL last: it is slow
+        imp[f"{name}_permutation"] = pd.Series(permutation(m, rows, repeats=1 if name == "tabicl" else 3))
+        imp.rename_axis("input").sort_values("lightgbm_sub_shap", ascending=False).to_csv(A.RESULTS / "importance.csv")
+        save(dict(rows=len(rows), month=C.CAL_MONTH, frauds=int(rows[C.TARGET].sum()), completeness_gap=gap,
+                  mean_abs_logit_change=float(att.sum(1).abs().mean()),
+                  agreement={f"{a} ~ {b}": agreement(imp[a], imp[b]) for a, b in pairs if {a, b} <= set(imp)}),
+             "explainability.json")
+        print("done:", name, flush=True)
     print(imp.round(4), gap)

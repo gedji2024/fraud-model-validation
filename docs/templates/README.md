@@ -23,6 +23,8 @@ Full detail: [validation report](docs/VALIDATION_REPORT.md), [protocol](docs/PRO
 
 ![Calibration and monthly drift](docs/calibration_and_drift.png)
 
+{{addendum}}
+
 ## Power BI dashboard
 [powerbi/](powerbi) holds a Power BI project (TMDL model, three-page PBIR report) generated from `results/`. It was opened,
 refreshed and checked in Power BI Desktop 2.161.851.0 on a GitHub-hosted Windows machine: the 37 DAX measures match `results/`.
@@ -40,9 +42,10 @@ The Power BI service was not tested. [What was tested](powerbi/README.md#tested-
 ## Run it
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-addendum.txt   # includes requirements.txt
 python -m pytest -q      # no data needed
-./run_all.sh             # download (about 90 MB), train, evaluate, report
+./run_all.sh             # first study: download (about 90 MB), train, evaluate, report
+./run_addendum.sh        # addendum: challengers, explanations, service check (needs 4 cores, 8 GB)
 ```
 Two CPU threads and about 2 GB of RAM are enough. Training is the long step. `python -m fraudval report` rebuilds
 every document from `results/` without data or training.

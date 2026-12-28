@@ -1,0 +1,9 @@
+[
+ {
+  "utc": "2026-12-28T07:48:17+00:00",
+  "purpose": "addendum evaluation (test months already known)",
+  "protocol_sha256": "fccb6d4958b51f2d7e48cda301a042534ca09041b5ff3ee1eed21820f0d8d8ed",
+  "config_sha256": "6f292b83f734bac285126e7e9e3884cf3b3d9202c0349ae1c9436ff5423783ba",
+  "training_sha256": "a7c8b3bb2f4c3da562d6ca584f577e83e536a6f6749e526f20eef3bf631de9ac"
+ }
+]

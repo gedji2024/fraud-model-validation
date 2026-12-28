@@ -1,0 +1,38 @@
+{
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+  "logical_cpus": 4,
+  "gpu": "none used",
+  "python": "3.12.15"
+ },
+ "month": 5,
+ "parity": {
+  "batch_rows": 119323,
+  "rejected": 0,
+  "batch_max_abs_gap": 1.1102230246251565e-16,
+  "api_rows": 2000,
+  "api_max_abs_gap": 2.7755575615628914e-17,
+  "psi_max_abs_gap": 5.551115123125783e-17
+ },
+ "api": {
+  "workers": 1,
+  "calls": 2000,
+  "one_client_ms": {
+   "p50": 14.464629501162563,
+   "p95": 17.648745400583717,
+   "p99": 24.297428008903807
+  },
+  "eight_clients_ms": {
+   "p50": 115.29470650020812,
+   "p95": 155.71303680098936,
+   "p99": 196.8585209395678
+  },
+  "eight_clients_requests_per_s": 67.64453281084613
+ },
+ "batch": {
+  "rows": 119323,
+  "seconds": 95.87441169199883,
+  "rows_per_s": 1244.576085466171,
+  "includes": "read, validation, score, reason codes, PSI, write"
+ }
+}
