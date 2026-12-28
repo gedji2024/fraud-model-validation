@@ -81,8 +81,15 @@ python -m pytest -q      # no data needed
 ./run_all.sh             # first study: download (about 90 MB), train, evaluate, report
 ./run_addendum.sh        # addendum: challengers, explanations, service check (needs 4 cores, 8 GB)
 ```
-Two CPU threads and about 2 GB of RAM are enough. Training is the long step. `python -m fraudval report` rebuilds
+About 2 GB of RAM are enough for the first study. Training is the long step. `python -m fraudval report` rebuilds
 every document from `results/` without data or training.
+
+**Reproduction check, 28 December 2026.** Both commands were rerun from a clean clone on one machine with 4 virtual CPUs
+(about 40 minutes and 3 h 40). Every published figure came back the same, except the measured times and speeds.
+- **Times vary from run to run.** With one client, the second run gave p50 15.1 ms, p95 20.2 ms and p99 27.8 ms.
+- **The full-data logistic regression depends on the number of CPU threads.** The published figures need 4. With 2, a few
+  figures move slightly: its cost at 40:1 is 14,401 instead of 14,483, so LightGBM is 1.3% cheaper instead of 1.9%.
+  The ranking of the models and the recommendation do not change. `OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4` sets it.
 
 ## Data source and licence
 [Kaggle, BAF suite, NeurIPS 2022](https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022),
