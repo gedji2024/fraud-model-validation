@@ -50,7 +50,7 @@ class FTT(Base):
         loss_fn, best, best_epoch, state = nn.BCEWithLogitsLoss(), -1.0, 0, None
         for epoch in range(1, 31):
             self.m.train()
-            for idx in torch.randperm(len(x)).split(256 if len(x) < 100_000 else 1024):
+            for idx in torch.randperm(len(x)).split(256):
                 opt.zero_grad()
                 loss_fn(self.m(x[idx], cat[idx]).squeeze(1), y[idx]).backward()
                 opt.step()
@@ -115,5 +115,5 @@ def configs(name: str) -> list[dict[str, Any]]:
 
 
 def build(name: str, cfg: dict[str, Any], seed: int) -> Base:
-    cls = {"ft_transformer": FTT, A.FT_FULL: FTT, "tabicl": TabICL}.get(name) or FAMILIES[name.removesuffix("_sub")]
+    cls = {"ft_transformer": FTT, "tabicl": TabICL}.get(name) or FAMILIES[name.removesuffix("_sub")]
     return cls(cfg, seed)

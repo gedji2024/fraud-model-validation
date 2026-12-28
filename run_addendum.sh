@@ -3,7 +3,7 @@
 set -euo pipefail
 python -m fraudval download
 FRAUDVAL_RESULTS="$(mktemp -d)" python -m fraudval prepare   # results/ of the first study is left untouched
-for step in champion select train train_full explain "evaluate --reproduce" latency; do
+for step in champion select train explain "evaluate --reproduce" latency; do
   echo "== $step"; python -m challengers $step
 done
 python -m serving export

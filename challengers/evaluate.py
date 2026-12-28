@@ -50,7 +50,6 @@ def evaluate(reproduce: bool = False) -> None:
     te = split("test")
     y, old = te[C.TARGET].to_numpy(), te[C.AGE].to_numpy() >= 50
     runs = {(n, d): training[n]["draws"][str(d)]["threshold_5fpr"] for n in A.MODELS for d in A.DRAWS}
-    runs[A.FT_FULL, A.PRIMARY] = training[A.FT_FULL]["draws"][str(A.PRIMARY)]["threshold_5fpr"]
     runs[A.CHAMPION, A.PRIMARY] = load_json("selection.json")["models"]["lightgbm"]["seeds"][0]["threshold_5fpr"]
 
     scores: dict[tuple[str, int], np.ndarray] = {}

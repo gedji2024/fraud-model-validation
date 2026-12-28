@@ -23,7 +23,6 @@ input.
 | FT-Transformer | subsample | 8 random configurations, chosen on month 4, early stopping on 30,000 rows of month 4 |
 | TabICLv2, frozen weights | subsample, read as context | none tuned; 2 ensemble members (library default 8) for CPU time |
 | LightGBM, full data | 547,975 rows | published champion, seed 11, not retuned |
-| FT-Transformer, full data (secondary) | 547,975 rows | settings chosen on the subsample, one seed |
 
 **Subsample.** Sizes 5,000, 10,000 and 20,000, with the natural fraud rate or with frauds raised to 10%. The choice is
 the best month 4 PR-AUC of TabICL with one member. This favours TabICL if it favours anyone. The three draws use seeds 11,
@@ -38,6 +37,10 @@ recall at the threshold frozen on month 5. False-positive rate under 50 and from
 Two primary comparisons, both on PR-AUC: TabICL minus LightGBM same sample, FT-Transformer minus LightGBM same sample. All
 others are secondary. No correction for multiple comparisons. The spread over three draws is reported separately because
 the bootstrap does not cover training variation.
+
+**Dropped before any test access:** a secondary FT-Transformer on all of months 0-3. The settings chosen on month 4 have
+three blocks, and training them on 547,975 rows would take hours on this CPU. The addendum therefore cannot say how an
+FT-Transformer behaves with full data.
 
 ## Decision rule
 - A challenger "beats LightGBM at equal data" only if the lower bound of the primary interval is above 0.

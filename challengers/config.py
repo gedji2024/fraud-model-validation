@@ -14,7 +14,6 @@ DRAWS = [11, 22, 33]                                # three independent training
 PRIMARY = DRAWS[0]
 MODELS = ["logreg_sub", "lightgbm_sub", "ft_transformer", "tabicl"]
 CHAMPION = "lightgbm_full"                          # the published model, seed 11
-FT_FULL = "ft_transformer_full"                     # secondary: same settings, all of months 0-3, one seed
 N_CONFIGS = 8
 
 TABICL_CHECKPOINT = "tabicl-classifier-v2-20260212.ckpt"
@@ -23,6 +22,5 @@ STOPPING_ROWS = 30_000                              # month 4 rows used for FT-T
 
 PAIRS = [("tabicl", "lightgbm_sub"), ("ft_transformer", "lightgbm_sub"),            # the two primary comparisons
          ("tabicl", "logreg_sub"), ("ft_transformer", "logreg_sub"), ("lightgbm_sub", "logreg_sub"),
-         ("tabicl", "lightgbm_full"), ("ft_transformer", "lightgbm_full"), ("lightgbm_sub", "lightgbm_full"),
-         ("ft_transformer_full", "lightgbm_full")]
+         ("tabicl", "lightgbm_full"), ("ft_transformer", "lightgbm_full"), ("lightgbm_sub", "lightgbm_full")]
 EXPLAIN_ROWS = 10_000                               # month 5 rows for the explanations

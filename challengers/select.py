@@ -91,21 +91,3 @@ def train_all() -> None:
             print(name, s, summary[name]["draws"][s], flush=True)
             del m, model
     save(dict(trials=trials, models=summary, threads=torch.get_num_threads()), "training.json")
-
-
-def train_ft_full() -> None:
-    """Secondary run: the chosen FT-Transformer settings on all of months 0-3 (about 548,000 rows)."""
-    log = load("training.json")
-    train, stop, cal = split("train"), split("tune").sample(A.STOPPING_ROWS, random_state=0), split("cal")
-    yc, t = cal[C.TARGET].values, time.time()
-    cfg = log["models"]["ft_transformer"]["config"]
-    model = build(A.FT_FULL, cfg, A.PRIMARY).fit(train, train[C.TARGET].values, stop, stop[C.TARGET].values)
-    raw = model.predict(cal)
-    m = Platt(model, raw, yc)
-    p = m.rescale(raw)
-    pickle.dump(m, open(A.ARTIFACTS / f"{A.FT_FULL}_{A.PRIMARY}.pkl", "wb"))
-    log["models"][A.FT_FULL] = dict(config=cfg, draws={str(A.PRIMARY): dict(
-        info=model.info, seconds=round(time.time() - t, 1), cal_pr_auc=M.Ranker(yc, p)()["pr_auc"],
-        threshold_5fpr=M.threshold_at_fpr(yc, p, C.TARGET_FPR))})
-    save(log, "training.json")
-    print(log["models"][A.FT_FULL], flush=True)
