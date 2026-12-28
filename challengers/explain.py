@@ -80,7 +80,7 @@ def explain() -> None:
         values, x = m.shap(rows)
         imp[f"{name}_shap"] = pd.Series(np.abs(values).mean(0), index=x.columns)
     for name, m in (("ft_transformer", ftt), ("lightgbm_sub", lgb_sub), ("tabicl", context)):
-        imp[f"{name}_permutation"] = pd.Series(permutation(m, rows))
+        imp[f"{name}_permutation"] = pd.Series(permutation(m, rows, repeats=1 if name == "tabicl" else 3))
         print("permutation done:", name, flush=True)
     pairs = [("ft_integrated_gradients", "lightgbm_sub_shap"), ("ft_integrated_gradients", "lightgbm_full_shap"),
              ("lightgbm_sub_shap", "lightgbm_full_shap"), ("ft_integrated_gradients", "ft_draw2_integrated_gradients"),

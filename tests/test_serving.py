@@ -1,4 +1,6 @@
 """Scoring service: same scores everywhere, strict inputs, drift equal to the SQL version."""
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -115,3 +117,8 @@ def test_drift_endpoint_needs_enough_rows(toy, client, monkeypatch):
         client.post("/score", json=row)
     body = client.get("/drift").json()
     assert body["rows"] == 20 and set(body["psi"]) == set(C.NUMERIC)
+
+
+def test_example_application_is_valid(client):
+    row = json.loads((C.ROOT / "tests" / "application.json").read_text())
+    assert client.post("/score", json=row).status_code == 200

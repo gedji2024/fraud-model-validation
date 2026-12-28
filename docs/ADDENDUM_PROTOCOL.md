@@ -46,8 +46,9 @@ the bootstrap does not cover training variation.
 
 ## Explanations (month 5, development data)
 10,000 random rows. Integrated gradients for the FT-Transformer (baseline: mean token of its training sample, 32
-steps, completeness error reported), TreeSHAP for LightGBM, and permutation importance on PR-AUC (3 shuffles) for
-FT-Transformer, LightGBM and TabICL. Agreement: Spearman correlation of the ranks and overlap of the ten first inputs.
+steps, completeness error reported), TreeSHAP for LightGBM, and permutation importance on PR-AUC for
+FT-Transformer and LightGBM (3 shuffles) and TabICL (1 shuffle, for CPU time). Agreement: Spearman correlation of the
+ranks and overlap of the ten first inputs.
 
 ## Latency and service
 Single-row and batch times on the machine used, hardware stated. The service must give the same score as the training

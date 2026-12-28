@@ -11,5 +11,14 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
-      - run: python -m pytest -q
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-addendum.txt
+      - run: python -m pytest -q --basetemp=toy
+      # The real model needs the dataset, so the image is tested with the small model built by the tests.
+      - name: Build the scoring image and score one application
+        run: |
+          mkdir -p artifacts && cp -r toy/toy0/model artifacts/serving
+          docker build -t fraud-score-demo .
+          docker run -d --name demo -p 8000:8000 fraud-score-demo
+          curl --retry 20 --retry-delay 1 --retry-all-errors -fsS localhost:8000/health
+          curl -fsS localhost:8000/score -H "Content-Type: application/json" -d @tests/application.json
