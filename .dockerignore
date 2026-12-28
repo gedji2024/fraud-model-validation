@@ -1,0 +1,5 @@
+*
+!requirements-serving.txt
+!serving/
+!artifacts/serving/
+**/__pycache__

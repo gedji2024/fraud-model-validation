@@ -1,0 +1,4 @@
+-r requirements.txt
+-r requirements-serving.txt
+tabicl==2.2.1
+rtdl-revisiting-models==0.0.2
