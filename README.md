@@ -44,6 +44,9 @@ the same 20,000 rows (2,000 frauds); all are scored on all 205,011 test rows.
 include 0. Both deep models beat logistic regression. TabICLv2 with 20,000 rows is not separable from the champion trained
 on 547,975 rows (-0.0018 [-0.0077, 0.0040]), but it is much slower on CPU, and the age gap remains. The champion stays.
 
+The FT-Transformer and LightGBM rely on nearly the same inputs: rank agreement between integrated gradients and SHAP is
+0.94 (Spearman, 31 inputs).
+
 The champion is also available as a local scoring service: FastAPI endpoint, batch command, input validation, SHAP reason
 codes and PSI drift. API, batch and pipeline scores agree within 1.1e-16. One client over local HTTP: p50 14.5 ms,
 p95 17.6 ms, p99 24.3 ms (4 vCPU, no GPU). It was never deployed.

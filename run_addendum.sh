@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Addendum from download to report: about 2.5 hours on 4 CPU cores and 8 GB of RAM. The extra test access is logged.
+# Addendum from download to report: several hours on 4 CPU cores and 8 GB of RAM. The extra test access is logged.
 set -euo pipefail
 python -m fraudval download
 FRAUDVAL_RESULTS="$(mktemp -d)" python -m fraudval prepare   # results/ of the first study is left untouched

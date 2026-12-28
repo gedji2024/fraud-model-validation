@@ -69,7 +69,24 @@ Threshold frozen on month 5 for a 5% false-positive rate. Ratio: under 50 divide
   band of the first study. Recall at exactly 5% FPR (section 3) is the fair comparison.
 
 ## 6. Explanations: FT-Transformer against LightGBM
-Not finished at this commit: integrated gradients, permutation importance and rank agreement are still being computed.
+{{explain_rows}} rows of month 5 ({{explain_frauds}} frauds), development data, computed after the test
+evaluation and used for no choice. Integrated gradients are computed on the input tokens, from
+the mean token to the actual one. Mean completeness error: {{ig_gap}} log-odds, for a mean change of {{ig_scale}}.
+
+{{importance_table}}
+
+{{agreement_table}}
+
+- **Close ranking.** Integrated gradients and LightGBM SHAP agree strongly at equal data: Spearman
+  {{rho_ft_integrated_gradients_vs_lightgbm_sub_shap}}. Two FT-Transformers trained on different subsamples agree at
+  {{rho_ft_integrated_gradients_vs_ft_draw2_integrated_gradients}}, so the two model families differ no more than two runs of the same one.
+- **One visible difference.** The FT-Transformer puts `current_address_months_count` first; LightGBM ranks it ninth.
+- **The method matters more than the model.** Inside one model, attribution and permutation agree less:
+  {{rho_ft_integrated_gradients_vs_ft_transformer_permutation}} for the FT-Transformer, {{rho_lightgbm_sub_shap_vs_lightgbm_sub_permutation}} for LightGBM. With the same permutation method, the two models
+  agree at {{rho_ft_transformer_permutation_vs_lightgbm_sub_permutation}}.
+- TabICLv2 has permutation importance only, with one shuffle per input instead of three.
+
+These methods say what a model uses, not what causes fraud. Permutation values rest on {{explain_frauds}} frauds and are noisy.
 
 ## 7. Prediction time
 {{cpu}}, {{cores}} virtual CPUs, no GPU, {{threads}} PyTorch threads, Python {{python}}. Shared virtual machine: read orders of

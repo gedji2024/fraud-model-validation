@@ -1,0 +1,41 @@
+{
+ "rows": 10000,
+ "month": 5,
+ "frauds": 120,
+ "completeness_gap": 0.005253113340586424,
+ "mean_abs_logit_change": 1.3460215330123901,
+ "agreement": {
+  "ft_integrated_gradients ~ lightgbm_sub_shap": {
+   "spearman": 0.9366935483870968,
+   "top10_overlap": 8
+  },
+  "ft_integrated_gradients ~ lightgbm_full_shap": {
+   "spearman": 0.9000000000000001,
+   "top10_overlap": 9
+  },
+  "lightgbm_sub_shap ~ lightgbm_full_shap": {
+   "spearman": 0.9608870967741936,
+   "top10_overlap": 9
+  },
+  "ft_integrated_gradients ~ ft_draw2_integrated_gradients": {
+   "spearman": 0.9137096774193549,
+   "top10_overlap": 8
+  },
+  "ft_integrated_gradients ~ ft_transformer_permutation": {
+   "spearman": 0.733467741935484,
+   "top10_overlap": 7
+  },
+  "lightgbm_sub_shap ~ lightgbm_sub_permutation": {
+   "spearman": 0.7701612903225807,
+   "top10_overlap": 7
+  },
+  "ft_transformer_permutation ~ lightgbm_sub_permutation": {
+   "spearman": 0.893951612903226,
+   "top10_overlap": 8
+  },
+  "tabicl_permutation ~ lightgbm_sub_permutation": {
+   "spearman": 0.7592741935483871,
+   "top10_overlap": 6
+  }
+ }
+}
