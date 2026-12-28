@@ -113,7 +113,45 @@ Threshold frozen on month 5 for a 5% false-positive rate. Ratio: under 50 divide
   band of the first study. Recall at exactly 5% FPR (section 3) is the fair comparison.
 
 ## 6. Explanations: FT-Transformer against LightGBM
-Not finished at this commit: integrated gradients, permutation importance and rank agreement are still being computed.
+10,000 rows of month 5 (120 frauds), development data, computed after the test
+evaluation and used for no choice. Integrated gradients are computed on the input tokens, from
+the mean token to the actual one. Mean completeness error: 0.0053 log-odds, for a mean change of 1.35.
+
+| Rank | LightGBM same sample, SHAP | LightGBM champion, SHAP | FT-Transformer, integrated gradients | TabICLv2, permutation |
+|---|---|---|---|---|
+| 1 | device_os | device_os | current_address_months_count | housing_status |
+| 2 | housing_status | housing_status | phone_home_valid | device_os |
+| 3 | phone_home_valid | phone_home_valid | has_other_cards | name_email_similarity |
+| 4 | has_other_cards | prev_address_months_count | device_os | phone_home_valid |
+| 5 | name_email_similarity | has_other_cards | housing_status | proposed_credit_limit |
+| 6 | prev_address_months_count | keep_alive_session | income | keep_alive_session |
+| 7 | keep_alive_session | current_address_months_count | velocity_24h | employment_status |
+| 8 | income | name_email_similarity | keep_alive_session | has_other_cards |
+| 9 | current_address_months_count | email_is_free | email_is_free | credit_limit_per_income |
+| 10 | velocity_4w | income | prev_address_months_count | device_distinct_emails_8w |
+
+| Pair | Spearman, 31 inputs | Shared in top 10 |
+|---|---|---|
+| FT-Transformer, integrated gradients / LightGBM same sample, SHAP | 0.94 | 8 |
+| FT-Transformer, integrated gradients / LightGBM champion, SHAP | 0.90 | 9 |
+| LightGBM same sample, SHAP / LightGBM champion, SHAP | 0.96 | 9 |
+| FT-Transformer, integrated gradients / FT-Transformer trained on draw 2, integrated gradients | 0.91 | 8 |
+| FT-Transformer, integrated gradients / FT-Transformer, permutation | 0.73 | 7 |
+| LightGBM same sample, SHAP / LightGBM same sample, permutation | 0.77 | 7 |
+| FT-Transformer, permutation / LightGBM same sample, permutation | 0.89 | 8 |
+| TabICLv2, permutation / LightGBM same sample, permutation | 0.76 | 6 |
+
+- **Close ranking.** Integrated gradients and LightGBM SHAP agree strongly at equal data: Spearman
+  0.94. Two FT-Transformers trained on different subsamples agree at
+  0.91, so the two model families differ no more than two runs of the same one.
+- **One visible difference.** The FT-Transformer puts `current_address_months_count` first; LightGBM ranks it ninth.
+- **The method also changes the ranking.** Inside one model, attribution and permutation agree less:
+  0.73 for the FT-Transformer, 0.77 for LightGBM. With the same permutation method, the two models
+  agree at 0.89.
+- TabICLv2 has permutation importance only, with one shuffle per input instead of three. It agrees less with LightGBM
+  (0.76); part of this gap may be noise.
+
+These methods say what a model uses, not what causes fraud. Permutation values rest on 120 frauds and are noisy.
 
 ## 7. Prediction time
 Intel(R) Xeon(R) Processor @ 2.90GHz, 4 virtual CPUs, no GPU, 4 PyTorch threads, Python 3.12.15. Shared virtual machine: read orders of
