@@ -57,6 +57,10 @@ every document from `results/` without data or training.
   figures move slightly: its cost at 40:1 is 14,401 instead of 14,483, so LightGBM is 1.3% cheaper instead of 1.9%.
   The ranking of the models and the recommendation do not change. `OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4` sets it.
 
+## Azure Machine Learning run
+The pipeline also ran once on Azure Machine Learning (sweep, model registry, managed online endpoint) and gave the same
+test scores. The endpoint was temporary, on trial credit, and was deleted: see [`azure_ml/README.md`](azure_ml/README.md).
+
 ## Data source and licence
 [Kaggle, BAF suite, NeurIPS 2022](https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022),
 file `Base.csv`, SHA-256 `7bf10a37ce07e72e14c1b09e5efee3d27261baff4facc7da767b0474dcf9b809`, checked at download.
