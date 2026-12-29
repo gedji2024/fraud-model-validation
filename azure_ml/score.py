@@ -1,13 +1,15 @@
 """Scoring script of the managed online endpoint. Same input checks and same scores as the local service."""
 import json
 import os
+import sys
 from pathlib import Path
 
 import pandas as pd
 from pydantic import ValidationError
 
-from serving.schema import Application
-from serving.scoring import Scorer
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the server starts outside the repository folder
+from serving.schema import Application      # noqa: E402
+from serving.scoring import Scorer          # noqa: E402
 
 MAX_ROWS = 100
 scorer: Scorer
