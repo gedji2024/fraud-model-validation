@@ -14,9 +14,10 @@ case "$1" in
   train)
     JOB=$(ml job create -f pipeline.yml --query name -o tsv); echo "$JOB" > "$OUT/job"
     ml job stream -n "$JOB"
-    ml job download -n "$JOB" --output-name model -p "$OUT"
     ml model create -n fraud-lightgbm --type custom_model -p "azureml://jobs/$JOB/outputs/model/paths/" \
-      --query '{name:name,version:version,job:job_name}' -o json | tee "$OUT/model.json" ;;
+      --query '{name:name,version:version,job:job_name}' -o json | tee "$OUT/model.json"
+    # "az ml job download" failed here with a TypeError of the CLI extension; the registered copy downloads fine
+    ml model download -n fraud-lightgbm -v "$(python3 -c "import json;print(json.load(open('$OUT/model.json'))['version'])")" -p "$OUT/named-outputs/model" ;;
   deploy)
     E=$(name)
     ml online-endpoint create -f endpoint.yml -n "$E" -o none
