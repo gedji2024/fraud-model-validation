@@ -1,0 +1,3 @@
+$schema: https://azuremlschemas.azureedge.net/latest/managedOnlineEndpoint.schema.json
+name: placeholder       # endpoint names are unique in a region: run.sh sets it
+auth_mode: key

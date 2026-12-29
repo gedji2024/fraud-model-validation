@@ -1,0 +1,50 @@
+$schema: https://azuremlschemas.azureedge.net/latest/pipelineJob.schema.json
+type: pipeline
+display_name: fraud-lightgbm
+experiment_name: fraud-model-validation
+description: Prepare the public synthetic BAF data, tune LightGBM, check the result, register the model.
+settings:
+  default_compute: azureml:cpu
+
+outputs:
+  model:
+    type: custom_model
+    mode: upload
+
+jobs:
+  prepare:
+    type: command
+    code: ..
+    command: python -m azure_ml.steps prepare --out ${{outputs.data}}
+    environment: &env
+      image: mcr.microsoft.com/azureml/openmpi4.1.0-ubuntu22.04
+      conda_file: env/train.yml
+    outputs:
+      data: {type: uri_folder, mode: upload}
+
+  tune:
+    type: sweep
+    trial:
+      code: ..
+      command: python -m azure_ml.steps trial --data ${{inputs.data}} --trial ${{search_space.trial}} --out ${{outputs.best}}
+      environment: *env
+    inputs:
+      data: {type: uri_folder, path: "${{parent.jobs.prepare.outputs.data}}", mode: download}
+    outputs:
+      best: {type: uri_folder, mode: upload}
+    sampling_algorithm: grid
+    search_space:                     # the eight configurations of the original study
+      trial: {type: choice, values: [0, 1, 2, 3, 4, 5, 6, 7]}
+    objective: {goal: maximize, primary_metric: tune_pr_auc}
+    limits: {max_total_trials: 8, max_concurrent_trials: 1, timeout: 7200}
+
+  finalize:
+    type: command
+    code: ..
+    command: python -m azure_ml.steps finalize --data ${{inputs.data}} --best ${{inputs.best}} --out ${{outputs.model}}
+    environment: *env
+    inputs:
+      data: {type: uri_folder, path: "${{parent.jobs.prepare.outputs.data}}", mode: download}
+      best: {type: uri_folder, path: "${{parent.jobs.tune.outputs.best}}", mode: download}
+    outputs:
+      model: ${{parent.outputs.model}}

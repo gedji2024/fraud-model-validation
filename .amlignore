@@ -1,0 +1,9 @@
+.git/
+.github/
+.venv/
+data/
+artifacts/
+powerbi/
+docs/
+results_addendum/
+**/__pycache__/
