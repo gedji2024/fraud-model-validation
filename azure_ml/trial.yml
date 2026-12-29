@@ -1,0 +1,13 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+name: train_lightgbm_trial
+code: ..
+command: python -m azure_ml.steps trial --data ${{inputs.data}} --trial ${{inputs.trial}} --out ${{outputs.best}}
+environment:
+  image: mcr.microsoft.com/azureml/openmpi4.1.0-ubuntu22.04
+  conda_file: env/train.yml
+inputs:
+  data: {type: uri_folder, mode: download}
+  trial: {type: integer}
+outputs:
+  best: {type: uri_folder, mode: upload}

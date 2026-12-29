@@ -24,12 +24,9 @@ jobs:
 
   tune:
     type: sweep
-    trial:
-      code: ..
-      command: python -m azure_ml.steps trial --data ${{inputs.data}} --trial ${{search_space.trial}} --out ${{outputs.best}}
-      environment: *env
+    trial: ./trial.yml
     inputs:
-      data: {type: uri_folder, path: "${{parent.jobs.prepare.outputs.data}}", mode: download}
+      data: ${{parent.jobs.prepare.outputs.data}}
     outputs:
       best: {type: uri_folder, mode: upload}
     sampling_algorithm: grid
