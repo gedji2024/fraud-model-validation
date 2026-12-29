@@ -1,0 +1,12 @@
+{
+ "model_version": "azureml-17ebab84e634",
+ "same_version": true,
+ "rows": 300,
+ "alerts": 52,
+ "largest_gap_with_local": 0.0,
+ "latency_ms": {"requests": 300, "p50": 273.0962150008054, "p95": 286.48962719926203, "p99": 299.0483108305488},
+ "rejected": {
+  "extra_field": [{"field": "customer_age", "problem": "Extra inputs are not permitted"}],
+  "bad_category": [{"field": "device_os", "problem": "Input should be 'linux', 'macintosh', 'other', 'windows' or 'x11'"}]
+ }
+}
